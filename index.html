@@ -107,6 +107,56 @@
       z-index: 500;
       flex-shrink: 0;
     }
+    
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .main-tab {
+      border: none;
+      background: transparent;
+      color: var(--slate);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .main-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+    .main-tab.core-tab.active {
+      background: #059669;
+      color: #ffffff;
+    }
+    .core-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      line-height: 1.4;
+    }
+    .card-pick-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: #047857;
+      background: #ecfdf5;
+      padding: 3px 6px;
+      border-radius: 5px;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
     .controls {
       padding: 11px 13px;
       border-bottom: 1px solid var(--border);
@@ -623,7 +673,14 @@
   <div class="app">
     <aside class="sidebar">
       <div class="controls">
-        <div class="filter-row" id="filters">
+        <div class="main-tabs" id="mainTabs">
+          <button class="main-tab core-tab active" data-tab="core">★ 핵심 실매물 (10)</button>
+          <button class="main-tab" data-tab="all">전체 실매물 (75)</button>
+        </div>
+        <div class="core-banner" id="coreBanner">
+          집주인 직거래 · 네이버 집주인확인 · 플랫폼 교차검증 완료된 핵심 추천 10선입니다.
+        </div>
+        <div class="filter-row" id="filters" style="display:none;">
           <button class="chip active" data-filter="all">전체 (75)</button>
           <button class="chip" data-filter="direct">🟢 직거래만 (18)</button>
           <button class="chip" data-filter="highTrust">🟠 직거래+집주인확인 (34)</button>
@@ -3593,6 +3650,22 @@
     L.circle([ANCHOR.lat, ANCHOR.lng], { radius: 2000, color: "#1e1b4b", weight: 1, dashArray: "4 6", fillOpacity: 0.03 }).addTo(map);
     L.circle([ANCHOR.lat, ANCHOR.lng], { radius: 5000, color: "#1e1b4b", weight: 1, dashArray: "4 6", fillOpacity: 0.015 }).addTo(map);
 
+    
+    const CORE_PICKS = {
+      "pp_20330408": "★ 동작구 집주인 직거래 · 단독 사용 넓은 옥상(문 잠금 가능)",
+      "nv_2669192224": "★ 동작대로 11나길 8 도보권 · 이수역 10평 분리형(집주인확인)",
+      "5334044": "★ 1호선 구로역 집주인 직거래 · 월 25만 · 넓은 옥상 이용",
+      "nv_2668565041": "★ 1호선 영등포·신도림권 · 네이버 집주인확인 · 월 30만",
+      "5409997": "★ 1호선 신길동 집주인 직거래 · 당근·피터팬 교차확인 · 8평",
+      "pp_20216703": "★ 1호선 개봉동 세입자 직거래 · 6평 분리형 옥탑",
+      "5224663": "★ 4호선 수유역 집주인 직거래 · 옥상 단독 사용 가능",
+      "1391886": "★ 4호선 쌍문역 직거래 · 3층 옥탑 독채·옥상 전용·반려동물O",
+      "5334999": "★ 1호선 안양역 세입자 직거래 · 8평 분리형·반려동물O",
+      "pp_20235612": "★ 사당 1정거장(낙성대역) · 당근·피터팬·네이버 3사 교차확인"
+    };
+
+    let currentTab = "core";
+
     let currentFilter = "all";
     let currentSort = "total";
     let selectedId = null;
@@ -3601,6 +3674,7 @@
 
     function getFilteredSorted() {
       let arr = LISTINGS.filter(item => {
+        if (currentTab === "core") return Boolean(CORE_PICKS[item.id]);
         if (currentFilter === "direct") return item.trustLevel === "direct";
         if (currentFilter === "highTrust") return item.trustLevel === "direct" || item.trustLevel === "owner_verified";
         if (currentFilter === "roof") return item.roofVerified;
@@ -3673,6 +3747,7 @@
             </div>
             <div class="card-sub"><b>${item.region}</b> · ${item.station}</div>
             <div class="card-sub">${item.size} · 기준점 ${item.distKm.toFixed(1)}km</div>
+            ${currentTab === "core" && CORE_PICKS[item.id] ? `<div class="card-pick-note">${CORE_PICKS[item.id]}</div>` : ""}
             <div class="card-tags">
               <span class="tag src-${item.source}">${SOURCE_LABEL[item.source]}</span>
               <span class="tag ${trustTagClass}">${item.trustBadge}</span>
@@ -3804,6 +3879,26 @@
       }
     }
 
+    function fitCurrentBounds() {
+      const items = getFilteredSorted();
+      if (!items.length) return;
+      const bounds = L.latLngBounds(items.map(x => [x.lat, x.lng]));
+      bounds.extend([ANCHOR.lat, ANCHOR.lng]);
+      map.fitBounds(bounds.pad(0.12));
+    }
+
+    document.getElementById("mainTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".main-tab");
+      if (!btn) return;
+      document.querySelectorAll(".main-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      currentTab = btn.dataset.tab;
+      document.getElementById("coreBanner").style.display = currentTab === "core" ? "block" : "none";
+      document.getElementById("filters").style.display = currentTab === "all" ? "flex" : "none";
+      render();
+      fitCurrentBounds();
+    });
+
     document.getElementById("filters").addEventListener("click", e => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
@@ -3858,19 +3953,13 @@
       document.getElementById("tileSatellite").classList.add("active");
       document.getElementById("tileVoyager").classList.remove("active");
     });
-    document.getElementById("btnFitAll").addEventListener("click", () => {
-      const bounds = L.latLngBounds(LISTINGS.map(x => [x.lat, x.lng]));
-      bounds.extend([ANCHOR.lat, ANCHOR.lng]);
-      map.fitBounds(bounds.pad(0.08));
-    });
+    document.getElementById("btnFitAll").addEventListener("click", fitCurrentBounds);
     document.getElementById("btnFocusSadang").addEventListener("click", () => {
       map.flyTo([ANCHOR.lat, ANCHOR.lng], 13, { duration: 0.6 });
     });
 
     render();
-    const initBounds = L.latLngBounds(LISTINGS.map(x => [x.lat, x.lng]));
-    initBounds.extend([ANCHOR.lat, ANCHOR.lng]);
-    map.fitBounds(initBounds.pad(0.08));
+    fitCurrentBounds();
   </script>
 </body>
 </html>
