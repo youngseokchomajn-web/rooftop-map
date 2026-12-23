@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>당근부동산 옥탑 월세 지도 — 동작대로 11나길 8 & 1·4호선</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --carrot: #ff6f0f;
+      --carrot-dark: #e05a00;
+      --carrot-soft: #fff3eb;
+      --slate: #475569;
+      --slate-light: #94a3b8;
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #059669;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      height: 56px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      z-index: 1000;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+    .brand-badge {
+      background: var(--carrot);
+      color: #fff;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Main Layout */
+    .app {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 370px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 500;
+      flex-shrink: 0;
+    }
+    .controls {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fff;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--slate);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--carrot); color: var(--carrot); }
+    .chip.active {
+      background: var(--carrot);
+      border-color: var(--carrot);
+      color: #fff;
+    }
+    .sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sort-row select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card {
+      display: flex;
+      gap: 11px;
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      transform: translateY(-1px);
+    }
+    .card.active {
+      border-color: var(--carrot);
+      background: var(--carrot-soft);
+    }
+    .card-thumb {
+      width: 84px;
+      height: 84px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+    .card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .card-price {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .card-total {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--carrot);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .card-total.unverified {
+      background: var(--slate);
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--slate);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .tag {
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: var(--slate);
+      font-weight: 600;
+    }
+    .tag.roof { background: #dcfce7; color: #166534; }
+    .tag.pet { background: #dbeafe; color: #1e40af; }
+    .tag.warn { background: #fee2e2; color: #991b1b; }
+
+    /* Map */
+    .map-wrap {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Map floating controls */
+    .map-toolbar {
+      position: absolute;
+      top: 14px;
+      left: 56px;
+      z-index: 600;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .map-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .map-btn:hover { background: #f8fafc; }
+    .map-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    /* Custom Leaflet Markers */
+    .price-marker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      background: var(--carrot);
+      border: 2px solid #fff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+      transition: transform 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+    .price-marker.unverified {
+      background: var(--slate);
+    }
+    .price-marker:hover,
+    .price-marker.selected {
+      transform: scale(1.18);
+      background: #0f172a;
+      border-color: #fbbf24;
+      z-index: 9999 !important;
+    }
+    .anchor-marker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+      white-space: nowrap;
+    }
+
+    /* Detail Drawer */
+    .detail {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: 410px;
+      max-width: calc(100% - 28px);
+      background: var(--panel);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      z-index: 700;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .detail.open { display: flex; }
+
+    .detail-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+    }
+    .detail-title {
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: #f1f5f9; }
+
+    .detail-scroll {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* Gallery */
+    .gallery-main {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+    .gallery-main img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+      display: block;
+    }
+    .gal-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gal-nav:hover { background: rgba(15, 23, 42, 0.9); }
+    .gal-prev { left: 10px; }
+    .gal-next { right: 10px; }
+    .gal-counter {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .gallery-thumbs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .gallery-thumbs img {
+      width: 58px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.65;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+    .gallery-thumbs img.active {
+      opacity: 1;
+      border-color: var(--carrot);
+    }
+
+    .detail-body {
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .price-box {
+      background: var(--carrot-soft);
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .price-main {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--carrot-dark);
+    }
+    .price-sub {
+      font-size: 12px;
+      color: #9a3412;
+      font-weight: 700;
+    }
+    .roof-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #14532d;
+    }
+    .roof-box.unverified {
+      background: #f8fafc;
+      border-color: var(--border);
+      color: var(--slate);
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 7px 10px;
+      font-size: 13px;
+    }
+    .info-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .info-val {
+      color: var(--text);
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .detail-actions {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      background: #fff;
+    }
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--carrot);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--carrot-dark); }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .lb-close {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .lb-caption {
+      color: #e2e8f0;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 100%; height: 42vh; border-right: none; border-top: 1px solid var(--border); order: 2; }
+      .app { flex-direction: column; }
+      .map-wrap { height: 58vh; order: 1; }
+      .detail { top: 8px; right: 8px; left: 8px; bottom: 8px; width: auto; }
+      .header-meta { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">당근부동산</span>
+      <span>옥탑 월세 매물 지도 (가격 최우선)</span>
+    </div>
+    <div class="header-meta">
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:#2563eb"></span> 기준점 (동작대로 11나길 8)</span>
+        <span class="legend-item"><span class="dot" style="background:#ff6f0f"></span> 옥상 활용 명시 (15)</span>
+        <span class="legend-item"><span class="dot" style="background:#475569"></span> 옥상 미기재 초저가 (7)</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="controls">
+        <div class="filter-row" id="filters">
+          <button class="chip active" data-filter="all">전체 (22)</button>
+          <button class="chip" data-filter="roof">옥상 활용 명시</button>
+          <button class="chip" data-filter="lowDeposit">보증금 1,000만 이하</button>
+          <button class="chip" data-filter="sadang">사당·관악·동작</button>
+          <button class="chip" data-filter="line14">1·4호선 역세권</button>
+          <button class="chip" data-filter="pet">반려동물 가능</button>
+        </div>
+        <div class="sort-row">
+          <span id="countText">총 22개 매물</span>
+          <select id="sortSelect">
+            <option value="total">월 고정비(월세+관리비) 낮은 순</option>
+            <option value="deposit">보증금 낮은 순</option>
+            <option value="distance">동작대로 11나길 8 가까운 순</option>
+          </select>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+
+    <main class="map-wrap">
+      <div id="map"></div>
+      <div class="map-toolbar">
+        <button class="map-btn active" id="tileVoyager">일반 지도</button>
+        <button class="map-btn" id="tileSatellite">위성 지도 (옥상 확인)</button>
+        <button class="map-btn" id="btnFitAll">전체 보기</button>
+        <button class="map-btn" id="btnFocusSadang">동작대로 11나길 8 주변</button>
+      </div>
+
+      <section class="detail" id="detailPanel">
+        <div class="detail-header">
+          <div class="detail-title" id="detailTitle"></div>
+          <button class="close-btn" id="closeDetail" title="닫기">✕</button>
+        </div>
+        <div class="detail-scroll">
+          <div class="gallery-main">
+            <img id="galMainImg" src="" alt="매물 사진" referrerpolicy="no-referrer" />
+            <button class="gal-nav gal-prev" id="galPrev">‹</button>
+            <button class="gal-nav gal-next" id="galNext">›</button>
+            <div class="gal-counter" id="galCounter">1 / 1</div>
+          </div>
+          <div class="gallery-thumbs" id="galThumbs"></div>
+          <div class="detail-body">
+            <div class="price-box">
+              <div class="price-main" id="detailPrice"></div>
+              <div class="price-sub" id="detailTotal"></div>
+            </div>
+            <div class="roof-box" id="detailRoof"></div>
+            <div class="info-grid" id="detailGrid"></div>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <a class="btn btn-primary" id="btnDaangn" href="#" target="_blank" rel="noopener">당근부동산 원본 보기</a>
+          <a class="btn btn-secondary" id="btnNaver" href="#" target="_blank" rel="noopener">네이버 길찾기</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lb-close" id="lbClose">✕</button>
+    <button class="gal-nav gal-prev" id="lbPrev" style="left:20px;width:44px;height:44px;font-size:24px;">‹</button>
+    <img id="lbImg" src="" alt="확대 사진" referrerpolicy="no-referrer" />
+    <button class="gal-nav gal-next" id="lbNext" style="right:20px;width:44px;height:44px;font-size:24px;">›</button>
+    <div class="lb-caption" id="lbCaption"></div>
+  </div>
+
+  <script>
+    // 기준점: 서울 동작구 동작대로 11나길 8 (사당동 429-43)
+    const ANCHOR = {
+      name: "기준점: 동작대로 11나길 8 (사당동)",
+      lat: 37.4820,
+      lng: 126.9803
+    };
+
+    const LISTINGS = [
+      {
+        id: "4954639",
+        title: "신환사거리 · 산본역 도보 15분 (옥상사용가능)",
+        region: "군포 금정동",
+        address: "경기도 군포시 당산로135번안길 14-1",
+        station: "4호선 산본역 도보 15분 (1·4호선 금정역 생활권)",
+        lineGroup: "line14",
+        areaGroup: "gyeonggi",
+        deposit: 500,
+        rent: 30,
+        mgmt: 1,
+        total: 31,
+        priceNote: "보증금 300/33 조정 가능",
+        size: "전용 26.5m² (8평)",
+        room: "분리형 원룸 (방1·욕실1·주방·베란다, 3/3층)",
+        roofVerified: true,
+        roofText: "높지 않은 옥탑층으로 옥상 사용 가능 명시",
+        pet: true,
+        parking: false,
+        violation: false,
+        dealType: "중개 (하나로공인중개사)",
+        moveIn: "즉시 입주",
+        notes: "풀옵션, 이사 후 도배·장판·싱크대 교체 예정, 반려동물 가능",
+        lat: 37.361785243225995,
+        lng: 126.94305336999001,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC625KW5W4E88NY08VSJ2P5.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC6264E0SYWWY87R1DC9ZSF.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC626NYXVQXFCQEXVEQ9CEF.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC6274TNMTDATSXPN3HS9GZ.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC627KZ1R55K054QGHH2HXE.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC6282QTZEXVD4ETSYVM38V.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5334999",
+        title: "분리형 원룸 30만 원 (옥탑 편하게 이용 가능)",
+        region: "안양 안양동",
+        address: "경기도 안양시 만안구 안양로248번길 19-13",
+        station: "1호선 안양역 도보 15분",
+        lineGroup: "line14",
+        areaGroup: "gyeonggi",
+        deposit: 1000,
+        rent: 30,
+        mgmt: 2,
+        total: 32,
+        priceNote: "공과금 포함 실지출 월 35만 수준",
+        size: "전용 26.5m² (8평)",
+        room: "분리형 원룸 (방2·욕실1, 3/3층)",
+        roofVerified: true,
+        roofText: "옥탑층인데 너무 덥거나 춥지 않고 옥탑을 편하게 이용할 수 있음",
+        pet: true,
+        parking: false,
+        violation: false,
+        dealType: "직거래 (세입자)",
+        moveIn: "2026/12/30 이후 (협의)",
+        notes: "풀옵션(침대 포함), 반려동물 가능",
+        lat: 37.396063507929,
+        lng: 126.92497895359,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5334999/01M9NYV4FBK08MQXQYD0ATRYTS.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5334999/01M9NYV516GD5D2B0R74WKF9RX.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5334999/01M9NYV583C4F82ZSGRHDVRY6Z.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5334999/01M9NYV5GD5MNQ177B3YX311C1.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5334999/01M9NYV5QBPWV5VT01GG9QTMKT.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5334999/01M9NYV5YHCA4Q1CM4FNFJPVRM.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5224663",
+        title: "3층 옥탑, 옥상 단독 사용 가능",
+        region: "강북구 수유동",
+        address: "서울특별시 강북구 도봉로95길 64-3",
+        station: "4호선 수유역 도보 12분 (빠른걸음 8분)",
+        lineGroup: "line14",
+        areaGroup: "north",
+        deposit: 500,
+        rent: 33,
+        mgmt: 0,
+        total: 33,
+        priceNote: "관리비 없음 (수도·정화조 1/N)",
+        size: "전용 16.5m² (4.9평)",
+        room: "분리형 원룸 (방1·욕실1, 3층 최고층)",
+        roofVerified: true,
+        roofText: "옥상 단독 사용 가능 (시설 점검 시 집주인 사전 연락 방문)",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "집주인 직접 등록 (인근 부동산 계약)",
+        moveIn: "즉시 입주",
+        notes: "외벽 단열시공·보일러/샷시/싱크대 교체, 오토바이 주차 가능, 실내 금연",
+        lat: 37.64305141207101,
+        lng: 127.02589768875,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5224663/01MAEHCRHA2K9ZSNP25PTTH95C.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5224663/01MAEHCRRDW8CMHZTFEGA9ZRA7.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5224663/01MAEHCRYF99EQQCXMZ7PTFNDM.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5224663/01MAEHCS54G4RNWG9PZXK8H014.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5224663/01MAEHCSB7NSNCVXBHJ8RBRKQ4.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5224663/01MAEHCSKBJ4G77S41M2CMWK97.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "1391886",
+        title: "쌍문역 도보 15분 · 3층 옥탑 독채 (옥상 전용)",
+        region: "도봉구 쌍문동",
+        address: "서울특별시 도봉구 도당로2길 29-4",
+        station: "4호선 쌍문역 도보 15분 (버스 3정거장)",
+        lineGroup: "line14",
+        areaGroup: "north",
+        deposit: 1000,
+        rent: 35,
+        mgmt: 0,
+        total: 35,
+        priceNote: "관리비 없음 (전세 4,500만 병기)",
+        size: "전용 20.25m² (6.1평)",
+        room: "분리형 원룸 (방1·욕실1, 3/3층 옥탑 독채)",
+        roofVerified: true,
+        roofText: "3층 옥탑 독채로 옥상 전용 사용 가능",
+        pet: true,
+        parking: false,
+        violation: false,
+        dealType: "직거래",
+        moveIn: "즉시 입주",
+        notes: "반려동물 가능, 도배·장판 새로 시공",
+        lat: 37.659604636999,
+        lng: 127.03690383,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/1391886/01M8SXMW9PETVY1R455CMV5MB6.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/1391886/01M8SXMWKZ046PSEE9RY1WFV14.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/1391886/01M8SXMWVXDS9NETNBZGYTD3A4.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/1391886/01M8SXMX42AXGZQMK9Z7Z0ZJY8.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/1391886/01M8SXMXB47GCG55X9KH0HTWVB.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/1391886/01M8SXMXM18SDR53B64Y2PD926.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "4811380",
+        title: "옥상 전층 사용 가능 · 넓은 투룸 + 별도 창고",
+        region: "관악구 신림동",
+        address: "서울특별시 관악구 난곡로 234",
+        station: "신림·신대방·사당 방면 버스 다수",
+        lineGroup: "other",
+        areaGroup: "sadang",
+        deposit: 6000,
+        rent: 30,
+        mgmt: 5,
+        total: 35,
+        priceNote: "보증금 5,000/35 조정 가능",
+        size: "전용 49.5m² (14.9평)",
+        room: "투룸 (방2·욕실1, 최고층)",
+        roofVerified: true,
+        roofText: "옥상 전층 단독 사용! 넓은 옥상 꾸미기 좋음 + 별도 창고 보유",
+        pet: true,
+        parking: true,
+        violation: false,
+        dealType: "직거래 (중개 매물 5115715 병행)",
+        moveIn: "2027/01/08 이후 (협의)",
+        notes: "반려동물 가능, 주차 가능, 엘리베이터 없음, 대출 불가",
+        lat: 37.475186924317,
+        lng: 126.91703816573002,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/4811380/01M7PD59GRE93ACEWK3VVP2NAB.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4811380/01M7PD5A0550X0DKKWARZ4C2P6.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4811380/01M7PD5ADV8S3PQY1C2PX70RRV.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4811380/01M7PD5B5AAQVPDE7KD9PB770D.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4811380/01M7PD5BM1G0DGSR02S7J80AG7.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4811380/01M7PD5C29MB0HJRAC02FTP97G.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5068527",
+        title: "1.5룸, 옥상 단독 사용 가능, 풀옵션",
+        region: "관악구 신림동",
+        address: "서울특별시 관악구 난곡로34가길 4-10",
+        station: "관악구 신림동 생활권",
+        lineGroup: "other",
+        areaGroup: "sadang",
+        deposit: 300,
+        rent: 37,
+        mgmt: 0,
+        total: 37,
+        priceNote: "관리비 없음 (공과금 별도)",
+        size: "전용 23.14m² (7평)",
+        room: "분리형 1.5룸 (방1·욕실1, 2/2층)",
+        roofVerified: true,
+        roofText: "여유로운 1.5룸 + 옥상 단독 사용 가능",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "중개 (해피랜드공인중개사)",
+        moveIn: "즉시 입주",
+        notes: "저보증금, 풀옵션, 주차·반려동물 불가",
+        lat: 37.47297771237398,
+        lng: 126.92084671825002,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4H6WER411HAHX71QY068.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4HDDJQBMRBD03GPHT8NG.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4HMS6TREGVKSJ3QQH8XN.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4HWC4CKASKFQF7W5BH4E.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4J331AH5EXQAA5YTNQSB.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4J9CVY175VWVZVZTSAB8.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5131104",
+        title: "깔끔한 실 매물 단독 옥탑",
+        region: "관악구 봉천동",
+        address: "서울특별시 관악구 국회단지13길 21",
+        station: "사당·서울대입구 방면 버스 인접",
+        lineGroup: "other",
+        areaGroup: "sadang",
+        deposit: 200,
+        rent: 35,
+        mgmt: 2,
+        total: 37,
+        priceNote: "저보증금 200만",
+        size: "전용 16.52m² (5평)",
+        room: "오픈형 원룸 (방1·욕실1, 3/3층)",
+        roofVerified: true,
+        roofText: "단독 옥탑 (상세 옥상 사용 범위는 중개인 확인 권장)",
+        pet: false,
+        parking: true,
+        violation: false,
+        dealType: "중개",
+        moveIn: "즉시 입주",
+        notes: "주차 가능(4대), 남향",
+        lat: 37.489130123805,
+        lng: 126.94054428495,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5131104/01M8QKJT23JRPQ1FRV34NFH2N8.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5131104/01M8QKJTCCP0SKCA5JEGNF2CVY.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5131104/01M8QKJTKHK00WDYRWWYQCRPT0.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5131104/01M8QKJTVWB2SRAT6T3B3ZV307.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5131104/01M8QKJV86KC9M985YMMMYNA2G.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5131104/01M8QKJVG5ZTGJ9HB5C8N1YDG9.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5447875",
+        title: "넓은 옥상마당은 덤 · 깔끔한 분리형 원룸",
+        region: "동대문구 이문동",
+        address: "서울특별시 동대문구 이문로28길 52-3",
+        station: "1호선 외대앞역 도보 11분 (회기역 13분)",
+        lineGroup: "line14",
+        areaGroup: "north",
+        deposit: 200,
+        rent: 38,
+        mgmt: 0,
+        total: 38,
+        priceNote: "관리비 없음 (전기·가스 개별, 수도 안분)",
+        size: "전용 16.52m² (5평)",
+        room: "분리형 원룸 (방1·욕실1, 2/2층)",
+        roofVerified: true,
+        roofText: "넓은 옥상마당 이용 가능 명시",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "중개 (우리부동산공인중개사)",
+        moveIn: "즉시 입주",
+        notes: "저보증금, 풀옵션, 주차·반려동물 불가",
+        lat: 37.594520197319,
+        lng: 127.06088786625,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTE8005SZASWATH5ZYZF2.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTEFAJG8SFX0SKQD4HXFM.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTEPBR4J97Z4V70Q811KJ.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTEWSJJ653XB1T9H9KVM1.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTF3CHY0FWSQ9SZEK1TH8.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTF97DYN5CHE7ZNYME8ZG.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5119103",
+        title: "낙성대역 5분 · 깔끔한 단독 옥탑 (사당 1정거장)",
+        region: "관악구 봉천동",
+        address: "서울특별시 관악구 낙성대역길 77",
+        station: "2호선 낙성대역 도보 5분 (사당역 1정거장)",
+        lineGroup: "other",
+        areaGroup: "sadang",
+        deposit: 500,
+        rent: 30,
+        mgmt: 10,
+        total: 40,
+        priceNote: "보증금 조정 가능",
+        size: "전용 16.52~19.51m² (5~5.9평)",
+        room: "오픈형 원룸 (방1·욕실1, 4/4층 옥상)",
+        roofVerified: true,
+        roofText: "단독 옥탑 (사당역 최인접, 옥상 활용 범위 확인 권장)",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "중개",
+        moveIn: "즉시 입주",
+        notes: "전입신고·확정일자 가능, 주차 불가",
+        lat: 37.474838759797,
+        lng: 126.96323002661,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5119103/01M8QK80CQ4AZ0WM5ABWXH7952.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5119103/01M8QK813FRT6FZ67YJAAJP9ES.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5119103/01M8QK81TTX6HH97NJ8R0PWK96.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5119103/01M8QK82F2CVPFT7W5EJS7S7Q1.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5293194",
+        title: "옥탑 단독 사용 · 분리형 원룸",
+        region: "금천구 독산동",
+        address: "서울특별시 금천구 문성로3가길 7-1",
+        station: "1호선 독산역·구로디지털단지 버스 권역",
+        lineGroup: "line14",
+        areaGroup: "west",
+        deposit: 2000,
+        rent: 39,
+        mgmt: 1,
+        total: 40,
+        priceNote: "관리비 1만",
+        size: "전용 19.83m² (6평)",
+        room: "분리형 원룸 (방1·욕실1, 3층 고층)",
+        roofVerified: true,
+        roofText: "옥탑 단독 사용 명시",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "중개 (더라온부동산중개법인)",
+        moveIn: "즉시 입주",
+        notes: "남동향, 주차 여부 확인 필요",
+        lat: 37.47755470402601,
+        lng: 126.90777634731,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXG10GCXA42CX9E35QYXD.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXG9FSC3ACRN5HHAW1EVT.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXGJ2G0CP88E5WMG17VN0.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXGTMYV2MEXR8SMEBZKY7.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXH00ERQYQF7NMRZ2PD27.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXH72QTZWZC1HM1MN1MM1.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5295525",
+        title: "옥상 개인 단독 사용 가능 분리형 1.5룸",
+        region: "금천구 독산동",
+        address: "서울특별시 금천구 문성로3가길 7-1",
+        station: "1호선 독산역·구로디지털단지 버스 권역",
+        lineGroup: "line14",
+        areaGroup: "west",
+        deposit: 1500,
+        rent: 38,
+        mgmt: 7,
+        total: 45,
+        priceNote: "동일 건물 1.5룸 타입",
+        size: "분리형 1.5룸",
+        room: "분리형 1.5룸 (옥탑)",
+        roofVerified: true,
+        roofText: "옥상 개인 단독 사용 가능 명시",
+        pet: false,
+        parking: false,
+        violation: true,
+        dealType: "중개",
+        moveIn: "즉시 입주",
+        notes: "⚠️ 위반건축물 해당 (계약 전 확인 필수)",
+        lat: 37.47765,
+        lng: 126.90802,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5295525/01M9CTW1YX0EJ23CSCD7620YEB.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5295525/01M9CTW26MSZTAPNTZFWBAZWDD.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5295525/01M9CTW2DMXQT1AFTM7RS1QH09.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5295525/01M9CTW2M2M7KZP3PCY1H1RZJF.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5295525/01M9CTW2V25PER2AVA091YGGYE.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5295525/01M9CTW31V2T2SQ61CCSVHZ7D5.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5441557",
+        title: "1.5룸급 신축 · 마당같은 공간 · 엘베 있는 고층",
+        region: "관악구 봉천동",
+        address: "서울특별시 관악구 봉천로45길 21-15",
+        station: "2호선 서울대입구역 도보 9분 (사당 2정거장)",
+        lineGroup: "other",
+        areaGroup: "sadang",
+        deposit: 3000,
+        rent: 45,
+        mgmt: 7,
+        total: 52,
+        priceNote: "2020년 준공 신축급",
+        size: "전용 24m² (7.2평)",
+        room: "분리형 원룸 (6/6층)",
+        roofVerified: true,
+        roofText: "마당 같은 야외 옥상 공간 보유",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "중개 (원픽공인중개사)",
+        moveIn: "즉시 입주",
+        notes: "엘리베이터 있음, 2020년식, 주차·반려동물 불가",
+        lat: 37.48359012201901,
+        lng: 126.94903042062,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5441557/01MADVPM6TAPMGDJSRYDJKNAAD.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5441557/01MADVPMF2KYMT9TP7CFKVN40F.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5441557/01MADVPMNM39K5HYQA663MMP09.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5441557/01MADVPMWEG5B7PMBFGESFMC9S.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5441557/01MADVPN4ES6MZE9X6SHPKDC1A.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5441557/01MADVPNCBBBK9PA1SB9JFYCZB.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "4910440",
+        title: "서원역 초역세권 · 테라스 있는 옥탑 원룸",
+        region: "관악구 신림동",
+        address: "서울특별시 관악구 신림로53가길 34",
+        station: "신림선 서원역 도보 3분 / 2호선 신림역 12분",
+        lineGroup: "other",
+        areaGroup: "sadang",
+        deposit: 500,
+        rent: 45,
+        mgmt: 8,
+        total: 53,
+        priceNote: "1,000/41 조정 가능",
+        size: "전용 19.83m² (6평)",
+        room: "오픈형 원룸 (방1·욕실1, 3/3층)",
+        roofVerified: true,
+        roofText: "테라스 있는 옥탑 원룸",
+        pet: false,
+        parking: false,
+        violation: true,
+        dealType: "중개",
+        moveIn: "즉시 입주",
+        notes: "⚠️ 위반건축물 해당, 주차·반려동물 불가",
+        lat: 37.47866633774802,
+        lng: 126.93137542945,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/4910440/01M6G5MEP0PPC5CD5BRQX3X5RD.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4910440/01M6G5MEXMS08RAAADEGJRY88N.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4910440/01M6G5MF5JQ7DYPT15G6YEWFTH.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4910440/01M6G5MFC8TSW9WQ3WY3R13J1N.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4910440/01M6G5MFK8VCAH34RW7AFQHSMV.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4910440/01M6G5MFW0W4MYCVM0NG0JNB60.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "4994328",
+        title: "인헌동 옥상 단독 사용 + 별도 개인 테라스 (사당 인접)",
+        region: "관악구 봉천동 (인헌동)",
+        address: "서울특별시 관악구 인헌1나길 24-6",
+        station: "2호선 낙성대역 11분 (남현동·사당 생활권 최인접)",
+        lineGroup: "other",
+        areaGroup: "sadang",
+        deposit: 5000,
+        rent: 45,
+        mgmt: 10,
+        total: 55,
+        priceNote: "보증금 조정 가능",
+        size: "전용 19.83~26.44m² (6~8평)",
+        room: "오픈형 원룸 (방1·욕실1, 3/3층)",
+        roofVerified: true,
+        roofText: "옥상 단독 사용 + 별도 개인 테라스 공간 보유",
+        pet: false,
+        parking: false,
+        violation: true,
+        dealType: "중개",
+        moveIn: "즉시 입주",
+        notes: "전입신고 가능, 무융자, ⚠️ 위반건축물 해당",
+        lat: 37.473162655306,
+        lng: 126.97012122012002,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/4994328/01MA1K0NYT50TN05S0ZK3491XN.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4994328/01MA1K0PGP77MT83GV69A0578K.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4994328/01MA1K0Q1HH31WF7YNE3JKF4V0.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4994328/01MA1K0QK7562EJTAJDWQ9A3Y5.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4994328/01MA1K0R5CDQEPHQ3KX519VY2S.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4994328/01MA1K0RNYKF8KPC716YJ7M764.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5435091",
+        title: "넓은 옥상 이용 가능 · 샤로수길 인근 풀옵션 원룸",
+        region: "관악구 봉천동",
+        address: "서울특별시 관악구 관악로14길 108-5",
+        station: "2호선 낙성대역 10분 / 서울대입구역 13분",
+        lineGroup: "other",
+        areaGroup: "sadang",
+        deposit: 2000,
+        rent: 50,
+        mgmt: 10,
+        total: 60,
+        priceNote: "위반건축물 아님 · 전입 가능",
+        size: "전용 23.14m² (7평)",
+        room: "오픈형 원룸 (4/4층 고층)",
+        roofVerified: true,
+        roofText: "넓고 실용적인 옥상 공간 이용 가능 명시",
+        pet: false,
+        parking: true,
+        violation: false,
+        dealType: "중개 (TheK공인중개사)",
+        moveIn: "즉시 입주",
+        notes: "주차 가능, 주인세대 거주, 위반건축물 아님",
+        lat: 37.477592544904994,
+        lng: 126.95846229933001,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5435091/01MAC34BRFPF65WJZ2W2HDCYS2.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5435091/01MAC34BZGDASAGPTBNF9GJYJ5.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5435091/01MAC34C5VQ521Q3R11RTS99BX.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5435091/01MAC34CC2JSE4P3XQAPTRJ6D8.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5435091/01MAC34CKWAJJ367KMQMSMHQXB.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5435091/01MAC34CWPAEPQK54AQJ7BTC8Z.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+
+      // --- 옥상 활용 미기재 (사당 최인접 & 1·4호선 초저가 참고) ---
+      {
+        id: "4780866",
+        title: "[참고] 1호선 대방역 7분 초저가 옥탑 원룸",
+        region: "영등포구 신길동",
+        address: "서울특별시 영등포구 신길동 (대방역 인근)",
+        station: "1호선 대방역 도보 7분",
+        lineGroup: "line14",
+        areaGroup: "west",
+        deposit: 4000,
+        rent: 15,
+        mgmt: 8,
+        total: 23,
+        priceNote: "월세 15만 초저가 (보증금 4,000만)",
+        size: "전용 18.17m² (5.5평)",
+        room: "오픈형 원룸 (3/3층 고층)",
+        roofVerified: false,
+        roofText: "옥상 활용 여부 미기재 (썸네일 옥상 전경·불꽃축제 뷰 — 문의 필요)",
+        pet: false,
+        parking: true,
+        violation: false,
+        dealType: "중개",
+        moveIn: "즉시 입주",
+        notes: "2016년식, 주차 가능",
+        lat: 37.510833441458,
+        lng: 126.92320042246,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/4780866/01M8ZRBKV0GDC5G3H80C94QPGB.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4780866/01M8ZRBMQTEAP2FQQ305AGCZ7N.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4780866/01M8ZRBNCKCEA570BSNHXHC70T.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4780866/01M8ZRBP0XHQ57Q4MR8DACMDBV.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4780866/01M8ZRBPJTS4EVT34VTS2X8ZKW.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5227971",
+        title: "[참고] 1호선 안양역 권역 초저가 직거래 옥탑",
+        region: "안양 안양동",
+        address: "경기도 안양시 만안구 안양동",
+        station: "1호선 안양역 권역",
+        lineGroup: "line14",
+        areaGroup: "gyeonggi",
+        deposit: 200,
+        rent: 25,
+        mgmt: 1,
+        total: 26,
+        priceNote: "초저가 보증금 200 / 월 25",
+        size: "연 23.1m² (6.9평)",
+        room: "방1·욕실1 (옥탑)",
+        roofVerified: false,
+        roofText: "옥상 활용 여부 미기재 (집주인 직거래 — 직접 문의 가능)",
+        pet: true,
+        parking: false,
+        violation: false,
+        dealType: "집주인 직거래",
+        moveIn: "2027/01/01 이후",
+        notes: "반려동물 가능",
+        lat: 37.391801797999996,
+        lng: 126.90862385,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5227971/01M8X3M81KWCQGF2SDE8ECHC80.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5227971/01M8X3M8H4FC71XHYR9CV3SY4S.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5227971/01M8X3M8SESX3KP057W0BTBN7T.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5227971/01M8X3M934J83H9SVGY3ZR95VY.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5409997",
+        title: "[참고] 1호선 영등포·신길 인접 8평 직거래 옥탑",
+        region: "영등포구 신길동",
+        address: "서울특별시 영등포구 신길동",
+        station: "1호선 영등포역·신길역 인접",
+        lineGroup: "line14",
+        areaGroup: "west",
+        deposit: 300,
+        rent: 30,
+        mgmt: 0,
+        total: 30,
+        priceNote: "관리비 없음 · 8평",
+        size: "전용 26.5m² (8평)",
+        room: "오픈형 원룸 (3/3층)",
+        roofVerified: false,
+        roofText: "옥상 활용 여부 미기재 (집주인 직거래 — 직접 문의 가능)",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "집주인 직거래",
+        moveIn: "2027/01/30 이후",
+        notes: "남향, 8평 넓은 면적",
+        lat: 37.506050337295996,
+        lng: 126.90291791436,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5409997/01MA8XJK6BT4MR7BB116VV0JPZ.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5409997/01MA8XJKEN1KZRA97RANW5M4FS.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5409997/01MA8XJKPZ36D2083WRP75Q51N.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5409997/01MA8XJKYJ7KK6EFMD6NJTD2NC.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5409997/01MA8XJM5Q5FSHE29296PK245W.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5428171",
+        title: "[참고] 4호선 한성대입구역 7분 직거래 옥탑",
+        region: "성북구 성북동",
+        address: "서울특별시 성북구 성북동",
+        station: "4호선 한성대입구역 도보 7분",
+        lineGroup: "line14",
+        areaGroup: "north",
+        deposit: 500,
+        rent: 30,
+        mgmt: 0,
+        total: 30,
+        priceNote: "관리비 별도 확인 필요",
+        size: "전용 23.1m² (6.9평)",
+        room: "오픈형 원룸 (4/4층)",
+        roofVerified: false,
+        roofText: "옥상 활용 여부 미기재 (세입자 직거래 — 문의 필요)",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "세입자 직거래",
+        moveIn: "즉시 입주",
+        notes: "가전·가구 인수 희망",
+        lat: 37.591456433854,
+        lng: 127.0042018156,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5428171/01MAEC15Z0DYY70CF58X6DTQZ4.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5428171/01MAEC16E9JNRCMPTJMQVD0AR5.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5428171/01MAEC16Y790BPMP5QKPYF4GWS.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5428171/01MAEC17CRVDBJM6CV5PYDSJE0.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5428171/01MAEC180BP1QJG41FCYJW288Z.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5428171/01MAEC187Z6E061HKAGPQV6BAS.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "5311515",
+        title: "[참고] 1·9호선 노량진역 7분 옥상 옥탑",
+        region: "동작구 노량진동",
+        address: "서울특별시 동작구 노량진동",
+        station: "1·9호선 노량진역 도보 7분",
+        lineGroup: "line14",
+        areaGroup: "sadang",
+        deposit: 500,
+        rent: 40,
+        mgmt: 8,
+        total: 48,
+        priceNote: "동작구 1호선 초역세권",
+        size: "전용 19.1m² (5.7평)",
+        room: "오픈형 원룸 (옥상 옥탑)",
+        roofVerified: false,
+        roofText: "옥상 활용 여부 미기재 (문의 필요)",
+        pet: false,
+        parking: false,
+        violation: true,
+        dealType: "중개",
+        moveIn: "2027/02/12 이후",
+        notes: "⚠️ 동일 매물 타 중개건에 위반건축물 표기 있음",
+        lat: 37.51186216096699,
+        lng: 126.94501381782001,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/5311515/01M9FQWFNMCJ11Z480P6VYB2SH.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5311515/01M9FQWFYB93N3KB92B3GJV1PA.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5311515/01M9FQWG546JYSSMH3GTY7Z1W3.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/5311515/01M9FQWGDB09BEMSAZBTGMYY4G.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "4449996",
+        title: "[최인접] 동작구 사당동 신축급 엘베 옥탑",
+        region: "동작구 사당동",
+        address: "서울특별시 동작구 사당동 (동작대로 11나길 8 최인접)",
+        station: "2·4호선 사당역 도보 12분",
+        lineGroup: "line14",
+        areaGroup: "sadang",
+        deposit: 5000,
+        rent: 40,
+        mgmt: 10,
+        total: 50,
+        priceNote: "동작대로 11나길 8 도보권",
+        size: "전용 16.52m² (5평)",
+        room: "오픈형 원룸 (5/5층)",
+        roofVerified: false,
+        roofText: "옥상 활용 여부 미기재 (최인접 신축급 — 옥상 개방 여부 문의 필요)",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "중개",
+        moveIn: "즉시 입주",
+        notes: "2023년식, 엘리베이터 있음",
+        lat: 37.479231557184995,
+        lng: 126.97687679346001,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/4449996/01M22S38Z4A74N1X48JDBPWPW3.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4449996/01M22S3960QZRGPDX7BW88T7BP.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4449996/01M22S39D2E5VEE07F0E2X97ND.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4449996/01M22S39N8ATPKM9NXF1K1SZW8.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/4449996/01M22S39WVSJ77CAVB627A2NBJ.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      },
+      {
+        id: "3027632",
+        title: "[최인접] 동작구 사당동 7평 옥탑 원룸",
+        region: "동작구 사당동",
+        address: "서울특별시 동작구 사당동 (동작대로 11나길 8 최인접)",
+        station: "7호선 남성역 7분 / 4호선 이수역 15분",
+        lineGroup: "line14",
+        areaGroup: "sadang",
+        deposit: 3000,
+        rent: 55,
+        mgmt: 8,
+        total: 63,
+        priceNote: "동작대로 11나길 8 도보 약 6~7분",
+        size: "전용 23.14m² (7평)",
+        room: "오픈형 원룸 (3/3층)",
+        roofVerified: false,
+        roofText: "옥상 활용 여부 미기재 (문의 필요)",
+        pet: false,
+        parking: false,
+        violation: false,
+        dealType: "중개",
+        moveIn: "즉시 입주",
+        notes: "2021년식, 위반건축물 아님",
+        lat: 37.482569215904995,
+        lng: 126.97511951901,
+        images: [
+          "https://img.kr.gcp-karroter.net/realty/article/3027632/01KJVR7J5RBAGER3R95BBEPRX9.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/3027632/01KJVR7JE0P35EBD9C601TP3P3.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/3027632/01KJVR7JNRS3TN3ABA28Y7JZV2.png?q=95&s=1440x1440&t=inside&service=realty",
+          "https://img.kr.gcp-karroter.net/realty/article/3027632/01KJVR7JZ40P3R1V4T530Q0K16.png?q=95&s=1440x1440&t=inside&service=realty"
+        ]
+      }
+    ];
+
+    // Haversine distance in km
+    function calcDistKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    LISTINGS.forEach(item => {
+      item.distKm = calcDistKm(ANCHOR.lat, ANCHOR.lng, item.lat, item.lng);
+    });
+
+    // Map init
+    const map = L.map("map", { zoomControl: true }).setView([37.482, 126.96], 12);
+
+    const voyagerLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19
+    }).addTo(map);
+
+    const satelliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri",
+      maxZoom: 19
+    });
+
+    // Anchor marker & radius rings
+    const anchorIcon = L.divIcon({
+      className: "",
+      html: `<div class="anchor-marker">★ 동작대로 11나길 8</div>`,
+      iconSize: [148, 30],
+      iconAnchor: [74, 15]
+    });
+    L.marker([ANCHOR.lat, ANCHOR.lng], { icon: anchorIcon, zIndexOffset: 2000 })
+      .addTo(map)
+      .bindTooltip("기준 위치: 서울 동작구 동작대로 11나길 8 (사당동 429-43)", { direction: "top" });
+
+    L.circle([ANCHOR.lat, ANCHOR.lng], { radius: 2000, color: "#2563eb", weight: 1, dashArray: "4 6", fillOpacity: 0.03 }).addTo(map);
+    L.circle([ANCHOR.lat, ANCHOR.lng], { radius: 5000, color: "#2563eb", weight: 1, dashArray: "4 6", fillOpacity: 0.015 }).addTo(map);
+
+    // State
+    let currentFilter = "all";
+    let currentSort = "total";
+    let selectedId = null;
+    let currentImgIdx = 0;
+    const markerMap = new Map();
+
+    function getFilteredSorted() {
+      let arr = LISTINGS.filter(item => {
+        if (currentFilter === "roof") return item.roofVerified;
+        if (currentFilter === "lowDeposit") return item.deposit <= 1000;
+        if (currentFilter === "sadang") return item.areaGroup === "sadang";
+        if (currentFilter === "line14") return item.lineGroup === "line14";
+        if (currentFilter === "pet") return item.pet;
+        return true;
+      });
+      arr.sort((a, b) => {
+        if (currentSort === "total") return a.total - b.total || a.deposit - b.deposit;
+        if (currentSort === "deposit") return a.deposit - b.deposit || a.total - b.total;
+        if (currentSort === "distance") return a.distKm - b.distKm;
+        return 0;
+      });
+      return arr;
+    }
+
+    function formatMoney(v) {
+      if (v >= 10000) return `${(v / 10000).toFixed(1)}억`;
+      return `${v.toLocaleString()}`;
+    }
+
+    function render() {
+      const items = getFilteredSorted();
+      document.getElementById("countText").textContent = `표시 중 ${items.length}개 매물`;
+
+      // Clear markers
+      markerMap.forEach(m => map.removeLayer(m));
+      markerMap.clear();
+
+      // Render list & markers
+      const listEl = document.getElementById("list");
+      listEl.innerHTML = "";
+
+      items.forEach(item => {
+        // Marker
+        const isSel = item.id === selectedId;
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="price-marker ${item.roofVerified ? "" : "unverified"} ${isSel ? "selected" : ""}">${item.total}만</div>`,
+          iconSize: [54, 28],
+          iconAnchor: [27, 14]
+        });
+        const marker = L.marker([item.lat, item.lng], {
+          icon,
+          zIndexOffset: isSel ? 1500 : (item.roofVerified ? 500 : 100)
+        }).addTo(map);
+        marker.on("click", () => selectListing(item.id, false));
+        markerMap.set(item.id, marker);
+
+        // Card
+        const card = document.createElement("div");
+        card.className = `card ${isSel ? "active" : ""}`;
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <img class="card-thumb" src="${item.images[0] || ""}" alt="${item.region}" loading="lazy" referrerpolicy="no-referrer" />
+          <div class="card-body">
+            <div class="card-top">
+              <div class="card-price">${formatMoney(item.deposit)}/${item.rent}${item.mgmt ? `+${item.mgmt}` : ""}</div>
+              <div class="card-total ${item.roofVerified ? "" : "unverified"}">월 ${item.total}만</div>
+            </div>
+            <div class="card-sub"><b>${item.region}</b> · ${item.station}</div>
+            <div class="card-sub">${item.size} · 기준점 ${item.distKm.toFixed(1)}km</div>
+            <div class="card-tags">
+              ${item.roofVerified ? `<span class="tag roof">옥상 활용</span>` : `<span class="tag">옥상 미기재</span>`}
+              ${item.pet ? `<span class="tag pet">반려동물</span>` : ""}
+              ${item.parking ? `<span class="tag">주차</span>` : ""}
+              ${item.violation ? `<span class="tag warn">위반건축물</span>` : ""}
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", () => selectListing(item.id, true));
+        listEl.appendChild(card);
+      });
+    }
+
+    function selectListing(id, fly) {
+      selectedId = id;
+      currentImgIdx = 0;
+      const item = LISTINGS.find(x => x.id === id);
+      if (!item) return;
+
+      render();
+
+      if (fly) {
+        map.flyTo([item.lat, item.lng], Math.max(map.getZoom(), 14), { duration: 0.6 });
+      }
+
+      // Scroll card into view
+      const activeCard = document.querySelector(`.card[data-id="${id}"]`);
+      if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      // Populate detail panel
+      document.getElementById("detailTitle").textContent = item.title;
+      document.getElementById("detailPrice").textContent =
+        `보증금 ${formatMoney(item.deposit)} / 월세 ${item.rent}만${item.mgmt ? ` + 관리비 ${item.mgmt}만` : " (관리비 없음)"}`;
+      document.getElementById("detailTotal").textContent = `월 합계 ${item.total}만 원`;
+
+      const roofEl = document.getElementById("detailRoof");
+      roofEl.className = `roof-box ${item.roofVerified ? "" : "unverified"}`;
+      roofEl.innerHTML = `<b>${item.roofVerified ? "✅ 옥상 활용 정보" : "ℹ️ 옥상 활용 미기재"}</b><br/>${item.roofText}`;
+
+      document.getElementById("detailGrid").innerHTML = `
+        <div class="info-label">위치</div><div class="info-val">${item.address}</div>
+        <div class="info-label">교통</div><div class="info-val">${item.station}</div>
+        <div class="info-label">기준점 거리</div><div class="info-val">동작대로 11나길 8에서 직선 <b>${item.distKm.toFixed(2)}km</b></div>
+        <div class="info-label">면적·구조</div><div class="info-val">${item.size} / ${item.room}</div>
+        <div class="info-label">거래·입주</div><div class="info-val">${item.dealType} · ${item.moveIn}</div>
+        <div class="info-label">가격 비고</div><div class="info-val">${item.priceNote}</div>
+        <div class="info-label">특이사항</div><div class="info-val">${item.notes}</div>
+      `;
+
+      document.getElementById("btnDaangn").href = `https://realty.daangn.com/articles/${item.id}`;
+      document.getElementById("btnNaver").href =
+        `https://map.naver.com/p/directions/${item.lng},${item.lat},${encodeURIComponent(item.region)}/${ANCHOR.lng},${ANCHOR.lat},${encodeURIComponent("동작대로 11나길 8")}/-/transit`;
+
+      renderGallery(item);
+      document.getElementById("detailPanel").classList.add("open");
+    }
+
+    function renderGallery(item) {
+      const imgs = item.images || [];
+      const mainImg = document.getElementById("galMainImg");
+      const counter = document.getElementById("galCounter");
+      const thumbs = document.getElementById("galThumbs");
+
+      if (imgs.length === 0) {
+        mainImg.src = "";
+        counter.textContent = "0 / 0";
+        thumbs.innerHTML = "";
+        return;
+      }
+
+      currentImgIdx = (currentImgIdx + imgs.length) % imgs.length;
+      mainImg.src = imgs[currentImgIdx];
+      counter.textContent = `${currentImgIdx + 1} / ${imgs.length}`;
+
+      thumbs.innerHTML = "";
+      imgs.forEach((url, idx) => {
+        const t = document.createElement("img");
+        t.src = url;
+        t.referrerPolicy = "no-referrer";
+        t.className = idx === currentImgIdx ? "active" : "";
+        t.addEventListener("click", () => {
+          currentImgIdx = idx;
+          renderGallery(item);
+        });
+        thumbs.appendChild(t);
+      });
+    }
+
+    function openLightbox() {
+      const item = LISTINGS.find(x => x.id === selectedId);
+      if (!item || !item.images.length) return;
+      document.getElementById("lbImg").src = item.images[currentImgIdx];
+      document.getElementById("lbCaption").textContent =
+        `${item.region} (${formatMoney(item.deposit)}/${item.rent}${item.mgmt ? `+${item.mgmt}` : ""}) — ${currentImgIdx + 1} / ${item.images.length}`;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function shiftPhoto(delta) {
+      const item = LISTINGS.find(x => x.id === selectedId);
+      if (!item || !item.images.length) return;
+      currentImgIdx = (currentImgIdx + delta + item.images.length) % item.images.length;
+      renderGallery(item);
+      if (document.getElementById("lightbox").classList.contains("open")) {
+        openLightbox();
+      }
+    }
+
+    // Event bindings
+    document.getElementById("filters").addEventListener("click", e => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", e => {
+      currentSort = e.target.value;
+      render();
+    });
+
+    document.getElementById("closeDetail").addEventListener("click", () => {
+      document.getElementById("detailPanel").classList.remove("open");
+      selectedId = null;
+      render();
+    });
+
+    document.getElementById("galPrev").addEventListener("click", () => shiftPhoto(-1));
+    document.getElementById("galNext").addEventListener("click", () => shiftPhoto(1));
+    document.getElementById("galMainImg").addEventListener("click", openLightbox);
+    document.getElementById("lbPrev").addEventListener("click", () => shiftPhoto(-1));
+    document.getElementById("lbNext").addEventListener("click", () => shiftPhoto(1));
+    document.getElementById("lbClose").addEventListener("click", () => {
+      document.getElementById("lightbox").classList.remove("open");
+    });
+    document.getElementById("lightbox").addEventListener("click", e => {
+      if (e.target.id === "lightbox") document.getElementById("lightbox").classList.remove("open");
+    });
+
+    document.addEventListener("keydown", e => {
+      if (!selectedId) return;
+      if (e.key === "ArrowLeft") shiftPhoto(-1);
+      if (e.key === "ArrowRight") shiftPhoto(1);
+      if (e.key === "Escape") {
+        const lb = document.getElementById("lightbox");
+        if (lb.classList.contains("open")) lb.classList.remove("open");
+        else {
+          document.getElementById("detailPanel").classList.remove("open");
+          selectedId = null;
+          render();
+        }
+      }
+    });
+
+    // Tile switcher & view buttons
+    document.getElementById("tileVoyager").addEventListener("click", () => {
+      if (map.hasLayer(satelliteLayer)) map.removeLayer(satelliteLayer);
+      if (!map.hasLayer(voyagerLayer)) voyagerLayer.addTo(map);
+      document.getElementById("tileVoyager").classList.add("active");
+      document.getElementById("tileSatellite").classList.remove("active");
+    });
+    document.getElementById("tileSatellite").addEventListener("click", () => {
+      if (map.hasLayer(voyagerLayer)) map.removeLayer(voyagerLayer);
+      if (!map.hasLayer(satelliteLayer)) satelliteLayer.addTo(map);
+      document.getElementById("tileSatellite").classList.add("active");
+      document.getElementById("tileVoyager").classList.remove("active");
+    });
+    document.getElementById("btnFitAll").addEventListener("click", () => {
+      const bounds = L.latLngBounds(LISTINGS.map(x => [x.lat, x.lng]));
+      bounds.extend([ANCHOR.lat, ANCHOR.lng]);
+      map.fitBounds(bounds.pad(0.08));
+    });
+    document.getElementById("btnFocusSadang").addEventListener("click", () => {
+      map.flyTo([ANCHOR.lat, ANCHOR.lng], 13, { duration: 0.6 });
+    });
+
+    // Initial render & fit
+    render();
+    const initBounds = L.latLngBounds(LISTINGS.map(x => [x.lat, x.lng]));
+    initBounds.extend([ANCHOR.lat, ANCHOR.lng]);
+    map.fitBounds(initBounds.pad(0.08));
+  </script>
+</body>
+</html>
