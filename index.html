@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>당근부동산 옥탑 월세 지도 — 동작대로 11나길 8 & 1·4호선</title>
+  <title>옥탑 월세 실매물 지도 (40만 이하 · 허위매물 필터링)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
@@ -11,17 +11,18 @@
       --carrot: #ff6f0f;
       --carrot-dark: #e05a00;
       --carrot-soft: #fff3eb;
+      --direct: #059669;
+      --direct-soft: #ecfdf5;
+      --owner: #ff6f0f;
+      --verified: #0284c7;
+      --caution: #64748b;
       --slate: #475569;
-      --slate-light: #94a3b8;
       --bg: #f8fafc;
       --panel: #ffffff;
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
-      --green: #059669;
-      --blue: #2563eb;
-      --red: #dc2626;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,7 +36,6 @@
       flex-direction: column;
     }
 
-    /* Header */
     header {
       height: 56px;
       background: var(--panel);
@@ -51,15 +51,15 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15.5px;
       letter-spacing: -0.3px;
     }
     .brand-badge {
-      background: var(--carrot);
+      background: var(--direct);
       color: #fff;
-      font-size: 12px;
+      font-size: 11.5px;
       padding: 3px 8px;
       border-radius: 999px;
       font-weight: 700;
@@ -67,14 +67,15 @@
     .header-meta {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       font-size: 12px;
       color: var(--muted);
     }
     .legend {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
+      flex-wrap: wrap;
     }
     .legend-item {
       display: flex;
@@ -89,7 +90,6 @@
       display: inline-block;
     }
 
-    /* Main Layout */
     .app {
       flex: 1;
       display: flex;
@@ -97,9 +97,8 @@
       position: relative;
     }
 
-    /* Left Sidebar */
     .sidebar {
-      width: 370px;
+      width: 390px;
       background: var(--panel);
       border-right: 1px solid var(--border);
       display: flex;
@@ -109,33 +108,33 @@
       flex-shrink: 0;
     }
     .controls {
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       background: #fff;
     }
     .filter-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
     .chip {
       border: 1px solid var(--border);
       background: #fff;
       color: var(--slate);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 4.5px 9px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.15s;
     }
-    .chip:hover { border-color: var(--carrot); color: var(--carrot); }
+    .chip:hover { border-color: #0f172a; color: #0f172a; }
     .chip.active {
-      background: var(--carrot);
-      border-color: var(--carrot);
+      background: #0f172a;
+      border-color: #0f172a;
       color: #fff;
     }
     .sort-row {
@@ -166,7 +165,7 @@
     }
     .card {
       display: flex;
-      gap: 11px;
+      gap: 10px;
       padding: 10px;
       border: 1.5px solid var(--border);
       border-radius: 12px;
@@ -180,8 +179,8 @@
       transform: translateY(-1px);
     }
     .card.active {
-      border-color: var(--carrot);
-      background: var(--carrot-soft);
+      border-color: #0f172a;
+      background: #f8fafc;
     }
     .card-thumb {
       width: 84px;
@@ -190,13 +189,19 @@
       object-fit: cover;
       background: #e2e8f0;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
     }
     .card-body {
       flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3.5px;
     }
     .card-top {
       display: flex;
@@ -206,7 +211,7 @@
     }
     .card-price {
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--text);
     }
     .card-total {
@@ -214,15 +219,16 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
-      background: var(--carrot);
       color: #fff;
       white-space: nowrap;
     }
-    .card-total.unverified {
-      background: var(--slate);
-    }
+    .bg-direct { background: var(--direct); }
+    .bg-owner_verified { background: var(--owner); }
+    .bg-verified { background: var(--verified); }
+    .bg-caution { background: var(--caution); }
+
     .card-sub {
-      font-size: 12px;
+      font-size: 11.8px;
       color: var(--slate);
       white-space: nowrap;
       overflow: hidden;
@@ -242,11 +248,15 @@
       color: var(--slate);
       font-weight: 600;
     }
-    .tag.roof { background: #dcfce7; color: #166534; }
-    .tag.pet { background: #dbeafe; color: #1e40af; }
+    .tag.direct { background: #dcfce7; color: #166534; }
+    .tag.owner { background: #ffedd5; color: #9a3412; }
+    .tag.verified { background: #e0f2fe; color: #075985; }
+    .tag.src-daangn { background: #fff3eb; color: #c2410c; }
+    .tag.src-peterpanz { background: #ecfdf5; color: #047857; }
+    .tag.src-naver { background: #f0fdf4; color: #15803d; }
+    .tag.roof { background: #ede9fe; color: #5b21b6; }
     .tag.warn { background: #fee2e2; color: #991b1b; }
 
-    /* Map */
     .map-wrap {
       flex: 1;
       position: relative;
@@ -256,8 +266,6 @@
       width: 100%;
       height: 100%;
     }
-
-    /* Map floating controls */
     .map-toolbar {
       position: absolute;
       top: 14px;
@@ -277,7 +285,6 @@
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
-      transition: all 0.15s;
     }
     .map-btn:hover { background: #f8fafc; }
     .map-btn.active {
@@ -286,7 +293,6 @@
       border-color: #0f172a;
     }
 
-    /* Custom Leaflet Markers */
     .price-marker {
       display: inline-flex;
       align-items: center;
@@ -296,20 +302,20 @@
       font-weight: 800;
       font-size: 12px;
       color: #fff;
-      background: var(--carrot);
       border: 2px solid #fff;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
       white-space: nowrap;
-      transition: transform 0.15s, background 0.15s;
+      transition: transform 0.15s;
       cursor: pointer;
     }
-    .price-marker.unverified {
-      background: var(--slate);
-    }
+    .price-marker.m-direct { background: var(--direct); }
+    .price-marker.m-owner_verified { background: var(--owner); }
+    .price-marker.m-verified { background: var(--verified); }
+    .price-marker.m-caution { background: var(--caution); }
     .price-marker:hover,
     .price-marker.selected {
       transform: scale(1.18);
-      background: #0f172a;
+      background: #0f172a !important;
       border-color: #fbbf24;
       z-index: 9999 !important;
     }
@@ -319,22 +325,21 @@
       gap: 4px;
       padding: 5px 10px;
       border-radius: 10px;
-      background: #2563eb;
+      background: #1e1b4b;
       color: #fff;
       font-weight: 800;
       font-size: 12px;
-      border: 2px solid #fff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.45);
       white-space: nowrap;
     }
 
-    /* Detail Drawer */
     .detail {
       position: absolute;
       top: 14px;
       right: 14px;
       bottom: 14px;
-      width: 410px;
+      width: 420px;
       max-width: calc(100% - 28px);
       background: var(--panel);
       border-radius: 16px;
@@ -385,20 +390,20 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
     }
     .close-btn:hover { background: #334155; }
-    .detail-actions { flex-shrink: 0; }
 
     .detail-scroll {
       flex: 1;
       overflow-y: auto;
     }
-
-    /* Gallery */
     .gallery-main {
       position: relative;
       width: 100%;
-      height: 240px;
+      height: 235px;
       background: #0f172a;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .gallery-main img {
       width: 100%;
@@ -406,6 +411,13 @@
       object-fit: cover;
       cursor: zoom-in;
       display: block;
+    }
+    .no-img-placeholder {
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      padding: 20px;
     }
     .gal-nav {
       position: absolute;
@@ -423,7 +435,6 @@
       align-items: center;
       justify-content: center;
     }
-    .gal-nav:hover { background: rgba(15, 23, 42, 0.9); }
     .gal-prev { left: 10px; }
     .gal-next { right: 10px; }
     .gal-counter {
@@ -464,36 +475,49 @@
       padding: 14px 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
+    .trust-box {
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .trust-direct { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .trust-owner_verified { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+    .trust-verified { background: #f0f9ff; border-color: #bae6fd; color: #075985; }
+    .trust-caution { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+
     .price-box {
-      background: var(--carrot-soft);
-      border: 1px solid #fed7aa;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 8px;
     }
     .price-main {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 900;
-      color: var(--carrot-dark);
+      color: var(--text);
     }
     .price-sub {
       font-size: 12px;
-      color: #9a3412;
-      font-weight: 700;
+      color: var(--carrot-dark);
+      font-weight: 800;
     }
     .roof-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 13px;
       line-height: 1.5;
-      color: #14532d;
+      color: #4c1d95;
     }
     .roof-box.unverified {
       background: #f8fafc;
@@ -506,21 +530,16 @@
       gap: 7px 10px;
       font-size: 13px;
     }
-    .info-label {
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .info-val {
-      color: var(--text);
-      font-weight: 500;
-      line-height: 1.45;
-    }
+    .info-label { color: var(--muted); font-weight: 600; }
+    .info-val { color: var(--text); font-weight: 500; line-height: 1.45; }
+
     .detail-actions {
       padding: 12px 14px;
       border-top: 1px solid var(--border);
       display: flex;
       gap: 8px;
       background: #fff;
+      flex-shrink: 0;
     }
     .btn {
       flex: 1;
@@ -532,20 +551,12 @@
       border-radius: 10px;
       cursor: pointer;
       border: none;
-      transition: all 0.15s;
     }
-    .btn-primary {
-      background: var(--carrot);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--carrot-dark); }
-    .btn-secondary {
-      background: #f1f5f9;
-      color: var(--text);
-    }
+    .btn-primary { background: #0f172a; color: #fff; }
+    .btn-primary:hover { background: #334155; }
+    .btn-secondary { background: #f1f5f9; color: var(--text); }
     .btn-secondary:hover { background: #e2e8f0; }
 
-    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -568,13 +579,13 @@
       position: absolute;
       top: 18px;
       right: 22px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.2);
       color: #fff;
       border: none;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      font-size: 22px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
     }
     .lb-caption {
@@ -596,14 +607,15 @@
 <body>
   <header>
     <div class="brand">
-      <span class="brand-badge">당근부동산</span>
-      <span>옥탑 월세 매물 지도 (가격 최우선)</span>
+      <span class="brand-badge">허위매물 필터링</span>
+      <span>옥탑 월세 실매물 지도 (당근 · 피터팬 · 네이버 · 월 40만↓)</span>
     </div>
     <div class="header-meta">
       <div class="legend">
-        <span class="legend-item"><span class="dot" style="background:#2563eb"></span> 기준점 (동작대로 11나길 8)</span>
-        <span class="legend-item"><span class="dot" style="background:#ff6f0f"></span> 옥상 활용 명시 (26)</span>
-        <span class="legend-item"><span class="dot" style="background:#475569"></span> 옥상 미기재 초저가 (37)</span>
+        <span class="legend-item"><span class="dot" style="background:#059669"></span> 직거래 (18)</span>
+        <span class="legend-item"><span class="dot" style="background:#ff6f0f"></span> 집주인·확인 (16)</span>
+        <span class="legend-item"><span class="dot" style="background:#0284c7"></span> 최신 실매물 (37)</span>
+        <span class="legend-item"><span class="dot" style="background:#64748b"></span> 확인 필요 (4)</span>
       </div>
     </div>
   </header>
@@ -612,18 +624,23 @@
     <aside class="sidebar">
       <div class="controls">
         <div class="filter-row" id="filters">
-          <button class="chip active" data-filter="all">전체 (63)</button>
-          <button class="chip" data-filter="roof">옥상 활용 명시 (26)</button>
+          <button class="chip active" data-filter="all">전체 (75)</button>
+          <button class="chip" data-filter="direct">🟢 직거래만 (18)</button>
+          <button class="chip" data-filter="highTrust">🟠 직거래+집주인확인 (34)</button>
+          <button class="chip" data-filter="roof">옥상 활용 명시 (46)</button>
           <button class="chip" data-filter="under35">월 35만 이하</button>
           <button class="chip" data-filter="lowDeposit">보증금 500만 이하</button>
           <button class="chip" data-filter="sadang">사당·관악·동작</button>
           <button class="chip" data-filter="line14">1·4호선 역세권</button>
-          <button class="chip" data-filter="pet">반려동물 가능</button>
+          <button class="chip" data-filter="daangn">당근 (50)</button>
+          <button class="chip" data-filter="peterpanz">피터팬 (14)</button>
+          <button class="chip" data-filter="naver">네이버 (11)</button>
         </div>
         <div class="sort-row">
-          <span id="countText">총 63개 매물</span>
+          <span id="countText">표시 중 75개 매물</span>
           <select id="sortSelect">
-            <option value="total">월 고정비(월세+관리비) 낮은 순</option>
+            <option value="total">월 고정비 낮은 순</option>
+            <option value="trust">신뢰도 높은 순 (직거래 우선)</option>
             <option value="deposit">보증금 낮은 순</option>
             <option value="distance">동작대로 11나길 8 가까운 순</option>
           </select>
@@ -647,14 +664,16 @@
           <button class="close-btn" id="closeDetail" title="창 닫기 (ESC)">닫기 ✕</button>
         </div>
         <div class="detail-scroll">
-          <div class="gallery-main">
+          <div class="gallery-main" id="galMainWrap">
             <img id="galMainImg" src="" alt="매물 사진" referrerpolicy="no-referrer" />
+            <div class="no-img-placeholder" id="noImgMsg" style="display:none;">사진 미등록 매물입니다.<br/>하단 원본 페이지에서 확인해 주세요.</div>
             <button class="gal-nav gal-prev" id="galPrev">‹</button>
             <button class="gal-nav gal-next" id="galNext">›</button>
             <div class="gal-counter" id="galCounter">1 / 1</div>
           </div>
           <div class="gallery-thumbs" id="galThumbs"></div>
           <div class="detail-body">
+            <div class="trust-box" id="detailTrust"></div>
             <div class="price-box">
               <div class="price-main" id="detailPrice"></div>
               <div class="price-sub" id="detailTotal"></div>
@@ -664,7 +683,7 @@
           </div>
         </div>
         <div class="detail-actions">
-          <a class="btn btn-primary" id="btnDaangn" href="#" target="_blank" rel="noopener">당근부동산 원본 보기</a>
+          <a class="btn btn-primary" id="btnSource" href="#" target="_blank" rel="noopener">원본 매물 보기</a>
           <a class="btn btn-secondary" id="btnNaver" href="#" target="_blank" rel="noopener">네이버 길찾기</a>
         </div>
       </section>
@@ -672,7 +691,7 @@
   </div>
 
   <div class="lightbox" id="lightbox">
-    <button class="lb-close" id="lbClose">✕</button>
+    <button class="lb-close" id="lbClose">닫기 ✕</button>
     <button class="gal-nav gal-prev" id="lbPrev" style="left:20px;width:44px;height:44px;font-size:24px;">‹</button>
     <img id="lbImg" src="" alt="확대 사진" referrerpolicy="no-referrer" />
     <button class="gal-nav gal-next" id="lbNext" style="right:20px;width:44px;height:44px;font-size:24px;">›</button>
@@ -680,11 +699,23 @@
   </div>
 
   <script>
-    // 기준점: 서울 동작구 동작대로 11나길 8 (사당동 429-43)
     const ANCHOR = {
       name: "기준점: 동작대로 11나길 8 (사당동)",
       lat: 37.4820,
       lng: 126.9803
+    };
+
+    const SOURCE_LABEL = {
+      daangn: "당근부동산",
+      peterpanz: "피터팬",
+      naver: "네이버부동산"
+    };
+
+    const TRUST_RANK = {
+      direct: 4,
+      owner_verified: 3,
+      verified: 2,
+      caution: 1
     };
 
     const LISTINGS = [
@@ -708,7 +739,7 @@
     "pet": false,
     "parking": false,
     "violation": true,
-    "dealType": "중개",
+    "dealType": "중개 (롯데부동산공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "위반건축물 표기, 풀옵션 분리형",
     "lat": 37.586548867737996,
@@ -720,7 +751,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5321955/01M9J1AEY7B340JNTESRJFGA0Y.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5321955/01M9J1AF3PJ7GPW9GR1EEJJ0GT.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5321955/01M9J1AF8YHSJ7P2VB3ES5P6CJ.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5321955",
+    "verifiedInfo": "12일 전 · 채팅 0 · 관심 1 · 조회 188",
+    "trustLevel": "owner_verified",
+    "trustBadge": "당근 확인매물"
   },
   {
     "id": "5420015",
@@ -752,7 +788,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5420015/01MAE4V4V6XJZXT49G17X83BVD.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5420015/01MAE4V52P4E2J1NQ0YZEKE5X3.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5420015/01MAE4V5BW00J2F4ZKB3B2GQSQ.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5420015",
+    "verifiedInfo": "끌올 20시간 전 · 채팅 3 · 관심 4 · 조회 93",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(세입자)"
   },
   {
     "id": "1859246",
@@ -774,7 +815,7 @@
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (마이더스 공인중개사 사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "서류상 융자 없음, 총주차 0대(제목상 주차 언급은 건물 기준 주의)",
     "lat": 37.463990079999,
@@ -786,7 +827,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/1859246/01M9SDVQY7YVAFW1P84BWTK7KZ.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/1859246/01M9SDVR3B9VGEHNAG47XWA76M.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/1859246/01M9SDVR8RVGRDD695XJAGEMPC.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/1859246",
+    "verifiedInfo": "끌올 9일 전 · 채팅 12 · 관심 23 · 조회 729",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "5241510",
@@ -808,7 +854,7 @@
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (안녕내집부동산공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "도배·장판 교체 예정",
     "lat": 37.50402348896698,
@@ -820,7 +866,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5241510/01M8ZQYE9SABSFS0VZCNDDYYTR.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5241510/01M8ZQYEMPXDX0Q6XNV86FQNC6.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5241510/01M8ZQYEXY042GYZXWKJNB43T8.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5241510",
+    "verifiedInfo": "19일 전 · 채팅 3 · 관심 58 · 조회 1523",
+    "trustLevel": "caution",
+    "trustBadge": "확인 필요 (19일 전)"
   },
   {
     "id": "1554563",
@@ -854,7 +905,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/1554563/01MAC5W7Y4G6HBQ1WTFWN6RTR7.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/1554563/01MAC5W8G79PW5TAXMFPPZ5YSN.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/1554563/01MAC5W94KWT0QR2S7XVSEBE6K.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/1554563",
+    "verifiedInfo": "끌올 1일 전 · 채팅 51 · 관심 215 · 조회 20427",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(기타)"
   },
   {
     "id": "3252404",
@@ -876,7 +932,7 @@
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (집사부동산공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "2001년식, 엘베 없음, 롯데마트/화정천 인접",
     "lat": 37.343458604628,
@@ -888,7 +944,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/3252404/01M4ZVJB8ZWSZ3AM1MK6JXHSH3.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/3252404/01M4ZVJBKY790HV8A9MRNYZG9N.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/3252404/01M4ZVJBZ7XHNN9REMPS9JKXC0.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/3252404",
+    "verifiedInfo": "끌올 12일 전 · 채팅 8 · 관심 24 · 조회 2078",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "4929240",
@@ -910,7 +971,7 @@
     "pet": false,
     "parking": true,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (토방공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "주차 3대 가능(확인 필요), 애견·애묘 불가",
     "lat": 37.335202411776,
@@ -921,7 +982,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/4929240/01M6MS5KXE6AH25RCJCA9BR91V.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4929240/01M6MS5M6VHRR8TW2NJ1XSJ8ER.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4929240/01M6MS5MK1295M7QYB4PCK4Q75.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4929240",
+    "verifiedInfo": "끌올 14일 전 · 채팅 1 · 관심 0 · 조회 330",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "4780866",
@@ -943,7 +1009,7 @@
     "pet": false,
     "parking": true,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (정부동산중개)",
     "moveIn": "즉시 입주",
     "notes": "2016년식, 주차 가능",
     "lat": 37.510833441458,
@@ -954,7 +1020,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/4780866/01M8ZRBNCKCEA570BSNHXHC70T.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4780866/01M8ZRBP0XHQ57Q4MR8DACMDBV.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4780866/01M8ZRBPJTS4EVT34VTS2X8ZKW.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4780866",
+    "verifiedInfo": "끌올 3일 전 · 채팅 6 · 관심 43 · 조회 1636",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "5334044",
@@ -988,7 +1059,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5334044/01M9MZMHE60NKV281T28QVYZQA.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5334044/01M9MZMHMREDJFRVKDZWTWXQ9X.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5334044/01M9MZMHTQFH48VC5KXMT7VG4W.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5334044",
+    "verifiedInfo": "끌올 5일 전 · 채팅 3 · 관심 19 · 조회 400",
+    "trustLevel": "direct",
+    "trustBadge": "집주인 직거래"
   },
   {
     "id": "5217374",
@@ -1022,7 +1098,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5217374/01M8TV9WK4Q3639ET051WDY9DN.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5217374/01M8TV9WYNJRR3TZWWEWZ7E8K4.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5217374/01M8TV9X6JRDB3F9H5WHS93HJ5.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5217374",
+    "verifiedInfo": "끌올 9일 전 · 채팅 5 · 관심 18 · 조회 416",
+    "trustLevel": "direct",
+    "trustBadge": "집주인 직거래"
   },
   {
     "id": "3273398",
@@ -1055,7 +1136,47 @@
       "https://img.kr.gcp-karroter.net/realty/article/3273398/01KQ9WQHCHBJZKTJTJSSBMGTRE.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/3273398/01KQ9WQHKD9X5X6P2G1FMTWSRS.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/3273398/01KQ9WQHVMKGG193MHK22ZW0W2.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/3273398",
+    "verifiedInfo": "끌올 1일 전 · 채팅 35 · 관심 88 · 조회 2938",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(기타)"
+  },
+  {
+    "id": "nv_2665162843",
+    "source": "naver",
+    "title": "일반원룸 월세 3,000/15 — 옥탑 사용 가능한 넓고 깔끔한 가성비 원룸",
+    "region": "관악구 신림동",
+    "address": "서울시 관악구 신림동 251-45",
+    "station": "관악산역(신림선) 약 12분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 3000,
+    "rent": 15,
+    "mgmt": 10,
+    "total": 25,
+    "priceNote": "보증금 3,000만 / 월세 15만 / 관리비 10만 (정액관리비)",
+    "size": "전용 23.14㎡",
+    "room": "원룸 (분리형/단층, 방1/욕실1, 3/3층)",
+    "roofVerified": true,
+    "roofText": "옥탑 사용 가능한 넓고 깔끔한 가성비 원룸",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주",
+    "notes": "확인매물 | 대박공인중개사사무소(피터팬) | 서향 | 1992.12.31 사용승인 | 에어컨, 세탁기, 냉장고, 인덕션",
+    "lat": 37.4674879,
+    "lng": 126.9383818,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261202_134/1796192124195EBBE9_JPEG/2665162843_20261202151522315175.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261202_158/1796192124196Edz7G_JPEG/2665162843_20261202151522315182.jpg?type=m400_350"
+    ],
+    "url": "https://new.land.naver.com/rooms?ms=2AHIg8,3zfQf6,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2665162843",
+    "verifiedInfo": "네이버 확인일 26.12.01",
+    "trustLevel": "verified",
+    "trustBadge": "네이버 확인매물"
   },
   {
     "id": "5227971",
@@ -1087,7 +1208,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5227971/01M8X3M8H4FC71XHYR9CV3SY4S.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5227971/01M8X3M8SESX3KP057W0BTBN7T.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5227971/01M8X3M934J83H9SVGY3ZR95VY.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5227971",
+    "verifiedInfo": "20일 전 · 채팅 0 · 관심 5 · 조회 130",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(기타)"
   },
   {
     "id": "4745679",
@@ -1109,7 +1235,7 @@
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (주식회사 부동산중개법인보담 관악지점)",
     "moveIn": "즉시 입주 가능",
     "notes": "월 고정비 26만 초가성비",
     "lat": 37.48903587711798,
@@ -1120,7 +1246,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/4745679/01M51QCE3C67GH7FJQ7JE05FJQ.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4745679/01M51QCE9YSGBBR8VBT2GGBPN5.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4745679/01M51QCEHD240VNM1Y78S54F0F.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4745679",
+    "verifiedInfo": "끌올 2일 전 · 채팅 0 · 관심 4 · 조회 137",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "3922155",
@@ -1142,7 +1273,7 @@
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (혜화탑부동산공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "엘베 없음",
     "lat": 37.589065246274004,
@@ -1154,7 +1285,84 @@
       "https://img.kr.gcp-karroter.net/realty/article/3922155/01M970C2WX8YF0CJC1AQ78RR8B.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/3922155/01M970C34W2QNA1VAM9QASC65G.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/3922155/01M970C3BW8VFTAH0VWNJKH5GY.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/3922155",
+    "verifiedInfo": "끌올 3일 전 · 채팅 4 · 관심 25 · 조회 883",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "pp_20330408",
+    "source": "peterpanz",
+    "title": "상도역,장승배기역 도보15분, 버스역에서 도보2분",
+    "region": "동작구 상도동",
+    "address": "서울특별시 동작구 상도동 210-90",
+    "station": "상도역·장승배기역 도보 15분 / 버스정류장 도보 2분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 500,
+    "rent": 25,
+    "mgmt": 2,
+    "total": 27,
+    "priceNote": "관리비 2만원(수도, 전기 포함 / 관리비 별도: 수도)",
+    "size": "16.53㎡ (5평)",
+    "room": "원룸(분리형) · 4층(옥탑)/4층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "4층(옥탑)/4층 · 마당 · 옥상 문 잠금 가능, 혼자 사용 가능한 넓고 깨끗한 옥상",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "직거래",
+    "moveIn": "2027.02.22 이후 (협의가능)",
+    "notes": "소유자 심은정 직거래 / 전입신고 가능 / 개별난방, 벽걸이에어컨, 냉장고, 세탁기, 싱크대, 가스레인지, 전자레인지 / 사용승인일 1998.03",
+    "lat": 37.4979542,
+    "lng": 126.9408299,
+    "images": [
+      "https://img.peterpanz.com/photo/20261217/20330408/9c557137-9501-4f13-9f92-f24f84fd3f2c_origin.jpg",
+      "https://img.peterpanz.com/photo/20261217/20330408/631612ff-804e-4b99-a4b3-86aa006c4330_origin.jpg",
+      "https://img.peterpanz.com/photo/20261217/20330408/58544513-a4a2-4677-a3b1-269a899ae61c_origin.jpg",
+      "https://img.peterpanz.com/photo/20261217/20330408/26561ca7-3be7-45e3-9175-ff4f72ece458_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20330408",
+    "verifiedInfo": "업데이트 2026-12-17",
+    "trustLevel": "direct",
+    "trustBadge": "피터팬 직거래"
+  },
+  {
+    "id": "nv_2668517030",
+    "source": "naver",
+    "title": "일반원룸 월세 5,000/20 — 올리모델링 단독옥탑 분리형구조 양창채광대박",
+    "region": "관악구 신림동",
+    "address": "서울시 관악구 신림동 1518-17",
+    "station": "서울대벤처타운역(신림선) 도보 약 8분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 5000,
+    "rent": 20,
+    "mgmt": 7,
+    "total": 27,
+    "priceNote": "보증금 5,000만 / 월세 20만 / 관리비 7만 (정액관리비)",
+    "size": "공급 26.45㎡ / 전용 23.14㎡",
+    "room": "원룸 (분리형/단층, 방1/욕실1, 4/4층)",
+    "roofVerified": true,
+    "roofText": "올리모델링 단독옥탑 분리형구조 양창채광대박",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주 협의가능",
+    "notes": "확인매물 | 지니공인중개사사무소 | 남동향 | 1992.10.14 사용승인 | 에어컨, 세탁기, 냉장고, 싱크대, 인덕션, 전자레인지, 침대, 책상, 옷장",
+    "lat": 37.4694267,
+    "lng": 126.9370184,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261217_30/1797467940069PDKxV_JPEG/2668517030_20261217093859262466.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261217_19/179746794007373cLb_JPEG/2668517030_20261217093859262474.jpg?type=m400_350"
+    ],
+    "url": "https://new.land.naver.com/rooms?ms=2AHIg8,3zfQf6,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2668517030",
+    "verifiedInfo": "네이버 확인일 26.12.17",
+    "trustLevel": "verified",
+    "trustBadge": "네이버 확인매물"
   },
   {
     "id": "5374992",
@@ -1176,7 +1384,7 @@
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (이음공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "현 공실, 풀옵션",
     "lat": 37.28876086224798,
@@ -1187,39 +1395,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5374992/01M9YQAEYGMMWV4W833BHNZBMB.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5374992/01M9YQAF9R9JBGH7QTRAAM245P.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5374992/01M9YQAFK3E4X1SDBMRQEJZBBV.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5311894",
-    "title": "구로역 무보증 가능 아늑한 풀옵션 옥탑",
-    "region": "구로구 구로동",
-    "address": "서울특별시 구로구 구로동로 227-23 (구로동)",
-    "station": "1호선 구로역 도보 13분",
-    "lineGroup": "line14",
-    "areaGroup": "west",
-    "deposit": 0,
-    "rent": 30,
-    "mgmt": 0,
-    "total": 30,
-    "priceNote": "관리비 0원, 무보증 가능(최소 1년 계약)",
-    "size": "전용 18.72m² (6평)",
-    "room": "원룸 · 2층 / 2층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "2027/01/01(금) 이후 (협의 가능)",
-    "notes": "전입신고·확정일자 가능, 보증금·월세 조정 협의 가능",
-    "lat": 37.498724265998995,
-    "lng": 126.88197943151,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5311894/01M9FVKKXEETHTNGD6D1F62TRR.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5311894/01M9FVKM5QY8ETCF57YG4ZKHVF.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5311894/01M9FVKMDDK6J5F6HTZPAKP8ES.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5311894/01M9FVKMKMKXYM8CVN203ER856.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5374992",
+    "verifiedInfo": "7일 전 · 채팅 1 · 관심 1 · 조회 144",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "5409997",
@@ -1252,108 +1433,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5409997/01MA8XJKPZ36D2083WRP75Q51N.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5409997/01MA8XJKYJ7KK6EFMD6NJTD2NC.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5409997/01MA8XJM5Q5FSHE29296PK245W.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5289664",
-    "title": "신정역 3분 옥상 마당 이용 1.5룸 옥탑",
-    "region": "양천구 신정동",
-    "address": "서울특별시 양천구 중앙로48길 40-3 (신정동)",
-    "station": "5호선 신정역 도보 3분 / 2호선 신정네거리역 도보 11분",
-    "lineGroup": "other",
-    "areaGroup": "west",
-    "deposit": 300,
-    "rent": 30,
-    "mgmt": 0,
-    "total": 30,
-    "priceNote": "관리비 0원",
-    "size": "전용 19.83m² (6평)",
-    "room": "단독/전원주택 분리형 1.5룸 · 3층 / 2층(옥탑)",
-    "roofVerified": true,
-    "roofText": "옥상 마당 이용 명시",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "남향 채광, 옵션 무",
-    "lat": 37.52391793230001,
-    "lng": 126.85612903508,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC14Z6BKW9XZ3XMVPR6DSQ.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC15DCF81YNBEA1KNSAZZM.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC15MM2VJ1CPZGQC82QRBB.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC15X2RG6E11N2K5Z5AJYD.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC1667E7KVQ4WMXFDTDM1S.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5292236",
-    "title": "미아역 인근 내부 올수리 옥탑방",
-    "region": "강북구 미아동",
-    "address": "서울특별시 강북구 도봉로45길 73 (미아동)",
-    "station": "우이신설 삼양사거리역 도보 7분 / 4호선 미아역 도보 10분",
-    "lineGroup": "line14",
-    "areaGroup": "north",
-    "deposit": 300,
-    "rent": 30,
-    "mgmt": 0,
-    "total": 30,
-    "priceNote": "관리비 0원",
-    "size": "전용 16.52m² (5평)",
-    "room": "원룸 · 4층 / 3층(옥탑)",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "내부 올수리 완료, 대장상 주차2대(현재 만차)",
-    "lat": 37.623359996028,
-    "lng": 127.02280247682,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN76EGN8H5R15RSQEX9KQ.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN7H64D5TBDZAMYK5MGDM.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN7QWN60XK0JVBK848FQG.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN7YN8RVF1QY68P94VJTS.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN869AMDK2073C6QZP1YP.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN8F820CF4GHGWKJWAZEJ.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "4964956",
-    "title": "중곡역 초저가 옥탑 원룸 (반려동물 가능)",
-    "region": "광진구 중곡동",
-    "address": "서울특별시 광진구 면목로11길 35-8 (중곡동)",
-    "station": "7호선 중곡역 도보 7~8분",
-    "lineGroup": "other",
-    "areaGroup": "north",
-    "deposit": 300,
-    "rent": 30,
-    "mgmt": 0,
-    "total": 30,
-    "priceNote": "관리비 없음",
-    "size": "전용 21.48m² (6.5평)",
-    "room": "원룸(주방+방+화장실) · 3층 / 3층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": true,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "옵션 없음, 반려동물 가능",
-    "lat": 37.56697254129801,
-    "lng": 127.07954767743,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/4964956/01M9SND0VFC66CKEMY4JXC3DC3.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4964956/01M9SND148G1HKF8Z5RVKRRBQX.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4964956/01M9SND1DPNCEJHM848K5PVDBR.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4964956/01M9SND1MV60DS4SAFA8VVTRF0.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4964956/01M9SND1VMHR92SX1TKVW7HHY4.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4964956/01M9SND232VYQQPST8W81MXC93.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5409997",
+    "verifiedInfo": "4일 전 · 채팅 1 · 관심 11 · 조회 218 · 피터팬 교차확인",
+    "trustLevel": "direct",
+    "trustBadge": "집주인 직거래"
   },
   {
     "id": "5428171",
@@ -1387,7 +1472,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5428171/01MAEC17CRVDBJM6CV5PYDSJE0.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5428171/01MAEC180BP1QJG41FCYJW288Z.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5428171/01MAEC187Z6E061HKAGPQV6BAS.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5428171",
+    "verifiedInfo": "2일 전 · 채팅 12 · 관심 36 · 조회 522",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(세입자)"
   },
   {
     "id": "5269041",
@@ -1420,7 +1510,190 @@
       "https://img.kr.gcp-karroter.net/realty/article/5269041/01M97R7BN9J75XCRMS4BE0K6W5.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5269041/01M97R7BVX10EA91G29B0NXG6F.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5269041/01M97R7C1ZFWAKWAWQ65DV71P3.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5269041",
+    "verifiedInfo": "16일 전 · 채팅 1 · 관심 23 · 조회 1167",
+    "trustLevel": "direct",
+    "trustBadge": "집주인 직거래"
+  },
+  {
+    "id": "nv_2668565041",
+    "source": "naver",
+    "title": "집주인 일반원룸 월세 300/30 — 옥탑방 방1 화1 부엌 깨끗함 빠른입주 가능함",
+    "region": "영등포구 도림동",
+    "address": "서울시 영등포구 도림동 144-127",
+    "station": "영등포역(1호선)·신도림역(1·2호선) 권역 (도보 약 16분)",
+    "lineGroup": "line14",
+    "areaGroup": "west",
+    "deposit": 300,
+    "rent": 30,
+    "mgmt": 0,
+    "total": 30,
+    "priceNote": "보증금 300만 / 월세 30만 / 관리비 0원",
+    "size": "공급 17㎡ / 전용 15㎡",
+    "room": "원룸 (분리형/단층, 방1/욕실1, 2/2층)",
+    "roofVerified": true,
+    "roofText": "옥탑방 방1 화1 부엌 깨끗함 빠른입주 가능함",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주",
+    "notes": "집주인 확인매물 | 아트자이리치공인중개사사무소 | 남향 | 1996.06.25 사용승인",
+    "lat": 37.5088414,
+    "lng": 126.9005108,
+    "images": [],
+    "url": "https://new.land.naver.com/rooms?ms=2AJBQs,3zemFG,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2668565041",
+    "verifiedInfo": "네이버 확인일 26.12.17",
+    "trustLevel": "owner_verified",
+    "trustBadge": "네이버 집주인확인"
+  },
+  {
+    "id": "pp_20244261",
+    "source": "peterpanz",
+    "title": "\"허위ZERO\"[봉천동] 1인가구 여성취향저격🔥",
+    "region": "관악구 봉천동",
+    "address": "서울특별시 관악구 봉천동 645-77",
+    "station": "봉천동 (봉천역·당곡역 인근)",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 500,
+    "rent": 30,
+    "mgmt": 0,
+    "total": 30,
+    "priceNote": "관리비 없음 (공과금 등 별도)",
+    "size": "24㎡ (7.26평)",
+    "room": "원룸(분리형) · 3층(옥탑)/3층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "3층(옥탑)/3층 · 건축물대장상 최고층 3층 건물에 표시되지 않은 옥탑층",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "네이버확인 + Z매물(수수료 100% 할인) / 전입신고 가능 / 벽걸이에어컨, 냉장고, 싱크대, 전자레인지 / 사용승인일 1994.07.18",
+    "lat": 37.4874022,
+    "lng": 126.9382343,
+    "images": [
+      "https://img.peterpanz.com/photo/20260903/19850301/6a98ff3485b06_origin.jpg",
+      "https://img.peterpanz.com/photo/20260903/19850301/6a98ff3551f20_origin.jpg",
+      "https://img.peterpanz.com/photo/20260903/19850301/6a98ff35e5984_origin.jpg",
+      "https://img.peterpanz.com/photo/20260903/19850301/6a98ff368bacb_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20244261",
+    "verifiedInfo": "업데이트 2026-12-22 · 네이버 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "네이버확인·Z매물"
+  },
+  {
+    "id": "5289664",
+    "title": "신정역 3분 옥상 마당 이용 1.5룸 옥탑",
+    "region": "양천구 신정동",
+    "address": "서울특별시 양천구 중앙로48길 40-3 (신정동)",
+    "station": "5호선 신정역 도보 3분 / 2호선 신정네거리역 도보 11분",
+    "lineGroup": "other",
+    "areaGroup": "west",
+    "deposit": 300,
+    "rent": 30,
+    "mgmt": 0,
+    "total": 30,
+    "priceNote": "관리비 0원",
+    "size": "전용 19.83m² (6평)",
+    "room": "단독/전원주택 분리형 1.5룸 · 3층 / 2층(옥탑)",
+    "roofVerified": true,
+    "roofText": "옥상 마당 이용 명시",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (하늘공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "남향 채광, 옵션 무",
+    "lat": 37.52391793230001,
+    "lng": 126.85612903508,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC14Z6BKW9XZ3XMVPR6DSQ.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC15DCF81YNBEA1KNSAZZM.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC15MM2VJ1CPZGQC82QRBB.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC15X2RG6E11N2K5Z5AJYD.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5289664/01M9CC1667E7KVQ4WMXFDTDM1S.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5289664",
+    "verifiedInfo": "끌올 5일 전 · 채팅 1 · 관심 4 · 조회 215",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "5292236",
+    "title": "미아역 인근 내부 올수리 옥탑방",
+    "region": "강북구 미아동",
+    "address": "서울특별시 강북구 도봉로45길 73 (미아동)",
+    "station": "우이신설 삼양사거리역 도보 7분 / 4호선 미아역 도보 10분",
+    "lineGroup": "line14",
+    "areaGroup": "north",
+    "deposit": 300,
+    "rent": 30,
+    "mgmt": 0,
+    "total": 30,
+    "priceNote": "관리비 0원",
+    "size": "전용 16.52m² (5평)",
+    "room": "원룸 · 4층 / 3층(옥탑)",
+    "roofVerified": false,
+    "roofText": "옥상 활용 여부 미기재",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (울림공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "내부 올수리 완료, 대장상 주차2대(현재 만차)",
+    "lat": 37.623359996028,
+    "lng": 127.02280247682,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN76EGN8H5R15RSQEX9KQ.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN7H64D5TBDZAMYK5MGDM.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN7QWN60XK0JVBK848FQG.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN7YN8RVF1QY68P94VJTS.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN869AMDK2073C6QZP1YP.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5292236/01M9CRN8F820CF4GHGWKJWAZEJ.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5292236",
+    "verifiedInfo": "14일 전 · 채팅 18 · 관심 121 · 조회 1672",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "nv_2669135939",
+    "source": "naver",
+    "title": "일반원룸 월세 500/30 — 공동환영 가격저렴 버스정류장 3분거리 분리형 원룸 깨끗한 옥탑",
+    "region": "동대문구 전농동",
+    "address": "서울시 동대문구 전농동 90-9",
+    "station": "청량리역(1호선)·회기역(1호선) 권역 (버스정류장 도보 3분)",
+    "lineGroup": "line14",
+    "areaGroup": "north",
+    "deposit": 500,
+    "rent": 30,
+    "mgmt": 0,
+    "total": 30,
+    "priceNote": "보증금 500만 / 월세 30만 / 관리비 0원",
+    "size": "공급 14㎡ / 전용 14㎡",
+    "room": "원룸 (분리형/단층, 방1/욕실1, 4/4층)",
+    "roofVerified": true,
+    "roofText": "분리형 원룸 깨끗한 옥탑 | 깔끔하고 깨끗한 옥탑방",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주 협의가능",
+    "notes": "확인매물 | 래미안아름숲공인중개사사무소 | 남향 | 1994.10.22 사용승인",
+    "lat": 37.5792423,
+    "lng": 127.0569714,
+    "images": [],
+    "url": "https://new.land.naver.com/rooms?ms=2AMCTe,3zkXSE,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2669135939",
+    "verifiedInfo": "네이버 확인일 26.12.19",
+    "trustLevel": "verified",
+    "trustBadge": "네이버 확인매물"
   },
   {
     "id": "5240911",
@@ -1442,7 +1715,7 @@
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (이음공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "도배·장판·싱크대 새로 교체 예정",
     "lat": 37.53518383073898,
@@ -1452,41 +1725,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5240911/01M9SJMPTJYKRME46C86J5SY56.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5240911/01M9SJMQCRTRQKZC48DJ0Q1RD5.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5240911/01M9SJMR12S0AYSBVWS11TGX9J.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "4954639",
-    "title": "신환사거리 · 산본역 도보 15분 (옥상사용가능)",
-    "region": "군포 금정동",
-    "address": "경기도 군포시 당산로135번안길 14-1",
-    "station": "4호선 산본역 도보 15분 (1·4호선 금정역 생활권)",
-    "lineGroup": "line14",
-    "areaGroup": "gyeonggi",
-    "deposit": 500,
-    "rent": 30,
-    "mgmt": 1,
-    "total": 31,
-    "priceNote": "보증금 300/33 조정 가능",
-    "size": "전용 26.5m² (8평)",
-    "room": "분리형 원룸 (방1·욕실1·주방·베란다, 3/3층)",
-    "roofVerified": true,
-    "roofText": "높지 않은 옥탑층으로 옥상 사용 가능 명시",
-    "pet": true,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개 (하나로공인중개사)",
-    "moveIn": "즉시 입주",
-    "notes": "풀옵션, 이사 후 도배·장판·싱크대 교체 예정, 반려동물 가능",
-    "lat": 37.361785243225995,
-    "lng": 126.94305336999001,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC625KW5W4E88NY08VSJ2P5.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC6264E0SYWWY87R1DC9ZSF.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC626NYXVQXFCQEXVEQ9CEF.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC6274TNMTDATSXPN3HS9GZ.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC627KZ1R55K054QGHH2HXE.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4954639/01MAC6282QTZEXVD4ETSYVM38V.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5240911",
+    "verifiedInfo": "끌올 9일 전 · 채팅 3 · 관심 19 · 조회 1059",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "5334999",
@@ -1520,7 +1764,86 @@
       "https://img.kr.gcp-karroter.net/realty/article/5334999/01M9NYV5GD5MNQ177B3YX311C1.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5334999/01M9NYV5QBPWV5VT01GG9QTMKT.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5334999/01M9NYV5YHCA4Q1CM4FNFJPVRM.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5334999",
+    "verifiedInfo": "10일 전 · 채팅 1 · 관심 19 · 조회 515",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(세입자)"
+  },
+  {
+    "id": "nv_2669293253",
+    "source": "naver",
+    "title": "일반원룸 월세 300/30 — 올리모델링한 옥탑 풀옵션 원룸 깨끗한상태",
+    "region": "안산시 상록구 본오동",
+    "address": "경기도 안산시 상록구 본오동 922-4",
+    "station": "사리역(수인분당선) 도보 가능 / 4호선 상록수역 인접",
+    "lineGroup": "other",
+    "areaGroup": "gyeonggi",
+    "deposit": 300,
+    "rent": 30,
+    "mgmt": 2,
+    "total": 32,
+    "priceNote": "보증금 300만 / 월세 30만 / 관리비 2만",
+    "size": "공급 25㎡ / 전용 20㎡",
+    "room": "원룸 (오픈형/단층, 방1/욕실1, 3/3층)",
+    "roofVerified": true,
+    "roofText": "올리모델링한 옥탑 풀옵션 원룸 | 옥탑입니다.",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주",
+    "notes": "확인매물 | 도깨비공인중개사사무소 | 동향 | 1995.10.06 사용승인",
+    "lat": 37.2900881,
+    "lng": 126.8645028,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261221_199/1797819933267wArQy_JPEG/2669293253_20261221112532233964.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261221_5/1797819933270Lbd12_JPEG/2669293253_20261221112532233973.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261221_298/1797819933268rXjVF_JPEG/2669293253_20261221112532233974.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261221_164/1797819933269oKQAX_JPEG/2669293253_20261221112532233975.jpg?type=m400_350"
+    ],
+    "url": "https://new.land.naver.com/rooms?ms=2AAi3S,3zcYyY,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2669293253",
+    "verifiedInfo": "네이버 확인일 26.12.21",
+    "trustLevel": "verified",
+    "trustBadge": "네이버 확인매물"
+  },
+  {
+    "id": "pp_20216703",
+    "source": "peterpanz",
+    "title": "냉난방과 낭만 모두 챙기는 개봉동 옥탑",
+    "region": "구로구 개봉동",
+    "address": "서울특별시 구로구 개봉동 68-297",
+    "station": "오류동역·개봉역(1호선) 인근 / 바로 앞 버스정류장",
+    "lineGroup": "line14",
+    "areaGroup": "west",
+    "deposit": 200,
+    "rent": 30,
+    "mgmt": 3,
+    "total": 33,
+    "priceNote": "보증금 100 + 현 세입자 시설집기 인수금 100(70 네고가능)=200 / 관리비 3만원(전기·인터넷 포함, 가스·수도·정화조 별도)",
+    "size": "19.84㎡ (6평)",
+    "room": "다가구(분리형) · 4층(옥탑)/4층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "4층(옥탑)/4층 · 개봉동 분리형 옥탑 원룸",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "직거래",
+    "moveIn": "즉시입주",
+    "notes": "기존세입자 김제이 직거래 / 전입신고 가능 / 냉장고·세탁기·에어컨·전자레인지 등 인계 / 집주인 여성 세입자 선호 / 사용승인일 1994.12.30",
+    "lat": 37.5004282,
+    "lng": 126.846146,
+    "images": [
+      "https://img.peterpanz.com/photo/20261124/20216703/6057052a73e08b69d8139ce48f87d722_origin.jpg",
+      "https://img.peterpanz.com/photo/20261124/20216703/8a3e1a0b6d5a75d59d32cc8ce11b6628_origin.jpg",
+      "https://img.peterpanz.com/photo/20261124/20216703/7119b62a97e233b4a2b6d5a61acac335_origin.jpg",
+      "https://img.peterpanz.com/photo/20261124/20216703/23a15ef2c72dc646e464778323e6f842_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20216703",
+    "verifiedInfo": "업데이트 2026-11-24",
+    "trustLevel": "direct",
+    "trustBadge": "피터팬 직거래"
   },
   {
     "id": "5224663",
@@ -1554,7 +1877,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5224663/01MAEHCS54G4RNWG9PZXK8H014.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5224663/01MAEHCSB7NSNCVXBHJ8RBRKQ4.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5224663/01MAEHCSKBJ4G77S41M2CMWK97.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5224663",
+    "verifiedInfo": "끌올 6일 전 · 채팅 14 · 관심 112 · 조회 3217",
+    "trustLevel": "direct",
+    "trustBadge": "집주인 직거래"
   },
   {
     "id": "4974454",
@@ -1576,7 +1904,7 @@
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (가온부동산공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "엘리베이터 있음, 풀옵션",
     "lat": 37.591259917745994,
@@ -1588,175 +1916,47 @@
       "https://img.kr.gcp-karroter.net/realty/article/4974454/01M7FCSEHPYY2DW12RTDTZTXS3.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4974454/01M7FCSES6MBGS4FJETGN9E3PX.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4974454/01M7FCSF0D4VPG15W9RXXBDJNH.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4974454",
+    "verifiedInfo": "끌올 4일 전 · 채팅 1 · 관심 14 · 조회 254",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
-    "id": "5337009",
-    "title": "봉천동 단독옥탑 (넓은 옥상 바베큐·헬스장 활용)",
+    "id": "nv_2665987042",
+    "source": "naver",
+    "title": "일반원룸 월세 300/29 — 가성비 좋은 매물옥탑OK햇살가득 역세권",
     "region": "관악구 봉천동",
-    "address": "서울특별시 관악구 국회단지13길 21 (봉천동)",
-    "station": "2호선 봉천역/신림역 권역 (버스 접근)",
+    "address": "서울시 관악구 봉천동 900-67",
+    "station": "봉천역(2호선) 도보 약 9분",
     "lineGroup": "other",
     "areaGroup": "sadang",
-    "deposit": 200,
-    "rent": 30,
+    "deposit": 300,
+    "rent": 29,
     "mgmt": 5,
-    "total": 35,
-    "priceNote": "관리비 5만",
-    "size": "전용 16.52m² (5평)",
-    "room": "원룸 · 3층 / 3층",
+    "total": 34,
+    "priceNote": "보증금 300만 / 월세 29만 / 관리비 5만",
+    "size": "공급 21.49㎡ / 전용 19.84㎡",
+    "room": "원룸 (오픈형/단층, 방1/욕실1, 고/3층)",
     "roofVerified": true,
-    "roofText": "단독옥탑, 옥상이 엄청 넓어 바베큐·나만의 헬스장 활용 가능 명시",
-    "pet": false,
-    "parking": true,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "총주차 4대, 5402925와 동일 건물",
-    "lat": 37.48930799301384,
-    "lng": 126.9404148147042,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSJDM9NNKD6Q5EE8EYC6Z.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSJQFXEJZXCS1SV2CSA19.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSK144J7XEXCCNQGD8HZR.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSKAD0KT1WHBC4Q7PY8VH.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSKJHGA0GQR1ZAEANY3QJ.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSKT99WEWAAPP2DZPP7PE.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "3413606",
-    "title": "안산 본오동 사리역 초역세권 옥탑방 (반려동물O)",
-    "region": "안산시 상록구 본오동",
-    "address": "경기도 안산시 상록구 오목로 58-1 (본오동)",
-    "station": "수인분당선 사리역 초역세권 / 4호선 상록수역 권역",
-    "lineGroup": "line14",
-    "areaGroup": "gyeonggi",
-    "deposit": 300,
-    "rent": 33,
-    "mgmt": 2,
-    "total": 35,
-    "priceNote": "관리비 2만",
-    "size": "전용 23.2m² (7평)",
-    "room": "원룸 · 고층 / 3층",
-    "roofVerified": false,
-    "roofText": "해방촌 부럽지 않은 정취 언급(옥상 사용 범위는 미기재)",
-    "pet": true,
-    "parking": true,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "풀옵션 올수리, 특약 추가 시 반려동물 가능",
-    "lat": 37.29008936111598,
-    "lng": 126.86450677710002,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW10GRPE1E7RM0ZW1R2YH.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW1AKA7XX6FX3AZFEJEVZ.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW1G790CSGDJBQ6916DCR.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW1PGA3DMHKCRGAEQMQDM.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW1X1JR6EAXNCB7B15M57.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW23ZT61DZ1K2D50R500N.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "4563904",
-    "title": "부천 심곡본동 정남향 2룸 옥탑 (부천역 15분)",
-    "region": "부천시 소사구 심곡본동",
-    "address": "경기도 부천시 소사구 심곡로77번길 29 (심곡본동)",
-    "station": "1호선 부천역 도보 15분",
-    "lineGroup": "line14",
-    "areaGroup": "gyeonggi",
-    "deposit": 300,
-    "rent": 35,
-    "mgmt": 0,
-    "total": 35,
-    "priceNote": "관리비 확인 필요",
-    "size": "전용 31.4m² (9평)",
-    "room": "단독/전원주택 투룸 · 3층 / 3층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
+    "roofText": "옥탑 · 오픈형/단층 | 가성비 좋은 매물옥탑OK햇살가득 역세권",
     "pet": false,
     "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "정남향 2룸, 1호선 부천역 도보권",
-    "lat": 37.47696349247101,
-    "lng": 126.77665296362,
+    "violation": true,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주",
+    "notes": "확인매물 | 바다부동산공인중개사사무소(피터팬) | 남동향 | 2007.01.26 사용승인 | 위반건축물 해당 주의",
+    "lat": 37.4844711,
+    "lng": 126.9448288,
     "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/4563904/01M36XECB6H9BM25DKDYFT3Q76.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4563904/01M36XECMEPW3JZVQQTBGTR7BF.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4563904/01M36XECV78YG5RZTAXR87RQH1.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4563904/01M36XED1R0FKD5A56V2HB17ZQ.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "3660433",
-    "title": "면목동 사가정역 7분 옥탑 원룸",
-    "region": "중랑구 면목동",
-    "address": "서울특별시 중랑구 면목로40길 51-5 (면목동)",
-    "station": "7호선 사가정역 도보 7분 / 용마산역 도보 11분",
-    "lineGroup": "other",
-    "areaGroup": "north",
-    "deposit": 500,
-    "rent": 35,
-    "mgmt": 0,
-    "total": 35,
-    "priceNote": "관리비 0원",
-    "size": "전용 17m² (5평)",
-    "room": "원룸 · 고층 / 2층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "풀옵션(에어컨·냉장고·가스레인지·세탁기)",
-    "lat": 37.578009969799005,
-    "lng": 127.08974260076002,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER89PQVNKA6TDFENNRCZH.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER8KGZC9CV6EM066VEH7Y.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER8TW83GBK8CQSG27Y9QV.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER92JZ30QFM385HTAKRQQ.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER9BVXV1P8WNGKKXDTFZH.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER9N704E6ZGM93VZ2JQX3.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "4930615",
-    "title": "봉천역 도보 5분 옥탑 원룸",
-    "region": "관악구 봉천동",
-    "address": "서울특별시 관악구 장군봉3길 16-6 (봉천동)",
-    "station": "2호선 봉천역 도보 5분",
-    "lineGroup": "other",
-    "areaGroup": "sadang",
-    "deposit": 500,
-    "rent": 35,
-    "mgmt": 0,
-    "total": 35,
-    "priceNote": "관리비 확인 필요",
-    "size": "전용 20m² (6평)",
-    "room": "원룸 · 2층 / 2층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": true,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "주차 2대 가능(확인 필요), 2호선 역세권",
-    "lat": 37.48122734529301,
-    "lng": 126.94048953176001,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ2498WSQM15N2WZ6PJFTC.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ24VKTXVYFCEZXT5T56TX.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ25D349MQGZ17EH7JGKAR.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ25ZZ5TVXXEGGBK6ZYY8Z.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ26KEZ1CKZRYQNRM460ZN.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ274N36JYNQ2HKXDYER52.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+      "https://landthumb-phinf.pstatic.net/20261204_228/1796358950425Fr1Lh_JPEG/2665987042_20261204133549692743.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261204_29/1796358950424AQnCe_JPEG/2665987042_20261204133549692760.jpg?type=m400_350"
+    ],
+    "url": "https://new.land.naver.com/rooms?ms=2AIsCu,3zgytc,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2665987042",
+    "verifiedInfo": "네이버 확인일 26.12.04",
+    "trustLevel": "verified",
+    "trustBadge": "네이버 확인매물"
   },
   {
     "id": "1391886",
@@ -1790,41 +1990,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/1391886/01M8SXMX42AXGZQMK9Z7Z0ZJY8.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/1391886/01M8SXMXB47GCG55X9KH0HTWVB.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/1391886/01M8SXMXM18SDR53B64Y2PD926.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5044144",
-    "title": "신림동 관리비 0원 옥탑 원룸",
-    "region": "관악구 신림동",
-    "address": "서울특별시 관악구 복은길 52 (신림동)",
-    "station": "신림선 서울대벤처타운역 도보 11분 / 서원역 도보 13분",
-    "lineGroup": "other",
-    "areaGroup": "sadang",
-    "deposit": 1000,
-    "rent": 35,
-    "mgmt": 0,
-    "total": 35,
-    "priceNote": "관리비 0원",
-    "size": "전용 18m² (5평)",
-    "room": "원룸 · 5층 / 5층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": true,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "주차 6대 가능",
-    "lat": 37.47441813031101,
-    "lng": 126.93876946297,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTAK51XVSVZT22GB04Z8E.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTB3MBV5EK53KXYR3KV0A.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTBNZK7MJYBVNRARJABBM.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTC963C947J8MJWQPF0A6.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTCXKPT95XR7R8E4YG9AT.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTDFZPEXTVXRYAN8K24E6.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/1391886",
+    "verifiedInfo": "끌올 7일 전 · 채팅 34 · 관심 145 · 조회 19295",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(기타)"
   },
   {
     "id": "5346744",
@@ -1858,7 +2029,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5346744/01M9SK8133VK33QCV02KQX3584.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5346744/01M9SK81ADEC3GXFNRFEZJ5SKM.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5346744/01M9SK81JB6AE9TETYWS9E7KG1.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5346744",
+    "verifiedInfo": "9일 전 · 채팅 0 · 관심 0 · 조회 89",
+    "trustLevel": "direct",
+    "trustBadge": "집주인 직거래"
   },
   {
     "id": "4811380",
@@ -1892,7 +2068,392 @@
       "https://img.kr.gcp-karroter.net/realty/article/4811380/01M7PD5B5AAQVPDE7KD9PB770D.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4811380/01M7PD5BM1G0DGSR02S7J80AG7.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4811380/01M7PD5C29MB0HJRAC02FTP97G.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4811380",
+    "verifiedInfo": "끌올 25일 전 · 채팅 17 · 관심 119 · 조회 4281",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(세입자)"
+  },
+  {
+    "id": "5044144",
+    "title": "신림동 관리비 0원 옥탑 원룸",
+    "region": "관악구 신림동",
+    "address": "서울특별시 관악구 복은길 52 (신림동)",
+    "station": "신림선 서울대벤처타운역 도보 11분 / 서원역 도보 13분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 1000,
+    "rent": 35,
+    "mgmt": 0,
+    "total": 35,
+    "priceNote": "관리비 0원",
+    "size": "전용 18m² (5평)",
+    "room": "원룸 · 5층 / 5층",
+    "roofVerified": false,
+    "roofText": "옥상 활용 여부 미기재",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "dealType": "중개 (새로공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "주차 6대 가능",
+    "lat": 37.47441813031101,
+    "lng": 126.93876946297,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTAK51XVSVZT22GB04Z8E.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTB3MBV5EK53KXYR3KV0A.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTBNZK7MJYBVNRARJABBM.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTC963C947J8MJWQPF0A6.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTCXKPT95XR7R8E4YG9AT.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5044144/01M7PHTDFZPEXTVXRYAN8K24E6.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5044144",
+    "verifiedInfo": "끌올 2일 전 · 채팅 0 · 관심 2 · 조회 207",
+    "trustLevel": "owner_verified",
+    "trustBadge": "당근 확인매물"
+  },
+  {
+    "id": "5337009",
+    "title": "봉천동 단독옥탑 (넓은 옥상 바베큐·헬스장 활용)",
+    "region": "관악구 봉천동",
+    "address": "서울특별시 관악구 국회단지13길 21 (봉천동)",
+    "station": "2호선 봉천역/신림역 권역 (버스 접근)",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 200,
+    "rent": 30,
+    "mgmt": 5,
+    "total": 35,
+    "priceNote": "관리비 5만",
+    "size": "전용 16.52m² (5평)",
+    "room": "원룸 · 3층 / 3층",
+    "roofVerified": true,
+    "roofText": "단독옥탑, 옥상이 엄청 넓어 바베큐·나만의 헬스장 활용 가능 명시",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "dealType": "중개 (선한부동산공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "총주차 4대, 5402925와 동일 건물",
+    "lat": 37.48930799301384,
+    "lng": 126.9404148147042,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSJDM9NNKD6Q5EE8EYC6Z.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSJQFXEJZXCS1SV2CSA19.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSK144J7XEXCCNQGD8HZR.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSKAD0KT1WHBC4Q7PY8VH.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSKJHGA0GQR1ZAEANY3QJ.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5337009/01M9VMSKT99WEWAAPP2DZPP7PE.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5337009",
+    "verifiedInfo": "10일 전 · 채팅 0 · 관심 3 · 조회 176",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "pp_20291518",
+    "source": "peterpanz",
+    "title": "\"허위ZERO\"[신림동] 1인가구 취향저격🔥",
+    "region": "관악구 신림동",
+    "address": "서울특별시 관악구 신림동 95-43",
+    "station": "신림동 (서원역·신림역 인근)",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 200,
+    "rent": 30,
+    "mgmt": 5,
+    "total": 35,
+    "priceNote": "기타 부과 5만원 (공용관리비, 수도 포함)",
+    "size": "18㎡ (5.44평)",
+    "room": "원룸(분리형) · 2층(옥탑)/2층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "2층(옥탑)/2층 · 단독주택 옥탑층",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "네이버확인 + Z매물(수수료 100% 할인) / 전입신고 가능 / 개별난방, 냉장고, 세탁기, 싱크대, 가스레인지 / 사용승인일 1989.11.04",
+    "lat": 37.4776429,
+    "lng": 126.9394448,
+    "images": [
+      "https://img.peterpanz.com/photo/20260303/18959765/69a6693253bab_origin.jpg",
+      "https://img.peterpanz.com/photo/20260303/18959765/69a669331e33f_origin.jpg",
+      "https://img.peterpanz.com/photo/20260303/18959765/69a66933d6368_origin.jpg",
+      "https://img.peterpanz.com/photo/20260303/18959765/69a669349d1c1_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20291518",
+    "verifiedInfo": "업데이트 2026-12-22",
+    "trustLevel": "verified",
+    "trustBadge": "네이버확인·Z매물"
+  },
+  {
+    "id": "4563904",
+    "title": "부천 심곡본동 정남향 2룸 옥탑 (부천역 15분)",
+    "region": "부천시 소사구 심곡본동",
+    "address": "경기도 부천시 소사구 심곡로77번길 29 (심곡본동)",
+    "station": "1호선 부천역 도보 15분",
+    "lineGroup": "line14",
+    "areaGroup": "gyeonggi",
+    "deposit": 300,
+    "rent": 35,
+    "mgmt": 0,
+    "total": 35,
+    "priceNote": "관리비 확인 필요",
+    "size": "전용 31.4m² (9평)",
+    "room": "단독/전원주택 투룸 · 3층 / 3층",
+    "roofVerified": false,
+    "roofText": "옥상 활용 여부 미기재",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (황금공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "정남향 2룸, 1호선 부천역 도보권",
+    "lat": 37.47696349247101,
+    "lng": 126.77665296362,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/4563904/01M36XECB6H9BM25DKDYFT3Q76.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/4563904/01M36XECMEPW3JZVQQTBGTR7BF.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/4563904/01M36XECV78YG5RZTAXR87RQH1.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/4563904/01M36XED1R0FKD5A56V2HB17ZQ.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4563904",
+    "verifiedInfo": "끌올 2일 전 · 채팅 3 · 관심 6 · 조회 386",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "nv_2665463061",
+    "source": "naver",
+    "title": "일반원룸 월세 300/27 — 월세 27만원 남향 옥탑방, 채광 좋고 월세 부담 줄인 극가성비 원룸",
+    "region": "관악구 신림동",
+    "address": "서울시 관악구 신림동 441-30",
+    "station": "신림역(2호선·신림선) 권역 (지하철 도보 약 12분)",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 300,
+    "rent": 27,
+    "mgmt": 8,
+    "total": 35,
+    "priceNote": "보증금 300만 / 월세 27만 / 관리비 8만 (정액관리비, 수도·인터넷·TV 포함)",
+    "size": "전용 16.6㎡",
+    "room": "원룸 (오픈형/단층, 방1/욕실1, 4/4층)",
+    "roofVerified": true,
+    "roofText": "월세 27만원 남향 옥탑방, 채광 좋고 월세 부담 줄인 극가성비 원룸",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주",
+    "notes": "확인매물 | 든든한공인중개사사무소 | 남향 | 2012.07.17 사용승인 | 세탁기, 냉장고, 에어컨, 인덕션, 옷장",
+    "lat": 37.4812877,
+    "lng": 126.9231192,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261202_118/1796187443408xDEMG_JPEG/2665463061_20261202135722269541.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261202_60/1796187443407g9cvI_JPEG/2665463061_20261202135722269549.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261202_38/1796187443409LBD65_JPEG/2665463061_20261202135722269550.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261202_129/1796187443408mv84U_JPEG/2665463061_20261202135722269551.jpg?type=m400_350"
+    ],
+    "url": "https://new.land.naver.com/rooms?ms=2AHIg8,3zfQf6,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2665463061",
+    "verifiedInfo": "네이버 확인일 26.12.02",
+    "trustLevel": "verified",
+    "trustBadge": "네이버 확인매물"
+  },
+  {
+    "id": "nv_2665982810",
+    "source": "naver",
+    "title": "일반원룸 월세 300/28 — 신축건물 최저월세 풀옵션 옥탑, 빠른계약 예상",
+    "region": "동대문구 이문동",
+    "address": "서울시 동대문구 이문동 264-385",
+    "station": "외대앞역·신이문역(1호선) 권역 (경희대·한국외대 후문 인근)",
+    "lineGroup": "line14",
+    "areaGroup": "north",
+    "deposit": 300,
+    "rent": 28,
+    "mgmt": 7,
+    "total": 35,
+    "priceNote": "보증금 300만 / 월세 28만 / 관리비 7만",
+    "size": "공급 13.22㎡ / 전용 13.22㎡",
+    "room": "원룸 (오픈형/단층, 방1/욕실1, 고/4층)",
+    "roofVerified": true,
+    "roofText": "신축건물 최저월세 풀옵션 옥탑, 빠른계약 예상",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주",
+    "notes": "확인매물 | 브라운홈즈공인중개사사무소 | 동향 | 2009.04.07 사용승인 | 현관보안, CCTV",
+    "lat": 37.598024,
+    "lng": 127.0555949,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261204_103/1796358136681kNS39_JPEG/2665982810_20261204132214397305.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261204_178/17963581366800o9h1_JPEG/2665982810_20261204132214397318.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261204_143/1796358136684qOjLG_JPEG/2665982810_20261204132214397319.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261204_123/1796358136685jv77f_JPEG/2665982810_20261204132214397320.jpg?type=m400_350"
+    ],
+    "url": "https://new.land.naver.com/rooms?ms=2ANr68,3zlcI0,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2665982810",
+    "verifiedInfo": "네이버 확인일 26.12.04",
+    "trustLevel": "verified",
+    "trustBadge": "네이버 확인매물"
+  },
+  {
+    "id": "3660433",
+    "title": "면목동 사가정역 7분 옥탑 원룸",
+    "region": "중랑구 면목동",
+    "address": "서울특별시 중랑구 면목로40길 51-5 (면목동)",
+    "station": "7호선 사가정역 도보 7분 / 용마산역 도보 11분",
+    "lineGroup": "other",
+    "areaGroup": "north",
+    "deposit": 500,
+    "rent": 35,
+    "mgmt": 0,
+    "total": 35,
+    "priceNote": "관리비 0원",
+    "size": "전용 17m² (5평)",
+    "room": "원룸 · 고층 / 2층",
+    "roofVerified": false,
+    "roofText": "옥상 활용 여부 미기재",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (정직한공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "풀옵션(에어컨·냉장고·가스레인지·세탁기)",
+    "lat": 37.578009969799005,
+    "lng": 127.08974260076002,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER89PQVNKA6TDFENNRCZH.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER8KGZC9CV6EM066VEH7Y.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER8TW83GBK8CQSG27Y9QV.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER92JZ30QFM385HTAKRQQ.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER9BVXV1P8WNGKKXDTFZH.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3660433/01KSSER9N704E6ZGM93VZ2JQX3.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/3660433",
+    "verifiedInfo": "끌올 7일 전 · 채팅 27 · 관심 164 · 조회 5562",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "4930615",
+    "title": "봉천역 도보 5분 옥탑 원룸",
+    "region": "관악구 봉천동",
+    "address": "서울특별시 관악구 장군봉3길 16-6 (봉천동)",
+    "station": "2호선 봉천역 도보 5분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 500,
+    "rent": 35,
+    "mgmt": 0,
+    "total": 35,
+    "priceNote": "관리비 확인 필요",
+    "size": "전용 20m² (6평)",
+    "room": "원룸 · 2층 / 2층",
+    "roofVerified": false,
+    "roofText": "옥상 활용 여부 미기재",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "dealType": "중개 (새로공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "주차 2대 가능(확인 필요), 2호선 역세권",
+    "lat": 37.48122734529301,
+    "lng": 126.94048953176001,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ2498WSQM15N2WZ6PJFTC.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ24VKTXVYFCEZXT5T56TX.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ25D349MQGZ17EH7JGKAR.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ25ZZ5TVXXEGGBK6ZYY8Z.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ26KEZ1CKZRYQNRM460ZN.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/4930615/01M7PQ274N36JYNQ2HKXDYER52.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4930615",
+    "verifiedInfo": "끌올 2일 전 · 채팅 7 · 관심 40 · 조회 1347",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "pp_20315640",
+    "source": "peterpanz",
+    "title": "\"허위ZERO\"[신림동] 1인가구 여성취향저격🔥",
+    "region": "관악구 신림동",
+    "address": "서울특별시 관악구 신림동 619-31",
+    "station": "신림동 (난곡사거리·신대방역 인근)",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 500,
+    "rent": 35,
+    "mgmt": 0,
+    "total": 35,
+    "priceNote": "관리비 없음 (공과금 등 별도)",
+    "size": "24㎡ (7.26평)",
+    "room": "원룸(분리형) · 2층(옥탑)/2층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "2층(옥탑)/2층 · 최고층 2층 건물에 표시되지 않은 옥탑층",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "네이버확인 + Z매물(수수료 100% 할인) / 전입신고 가능 / 벽걸이에어컨, 냉장고, 세탁기, 싱크대, 가스레인지 / 사용승인일 1989.01.21",
+    "lat": 37.4729954,
+    "lng": 126.9208424,
+    "images": [
+      "https://img.peterpanz.com/photo/20261114/20169044/6af7d88d2355a_origin.jpg",
+      "https://img.peterpanz.com/photo/20261114/20169044/6af7d88dce623_origin.jpg",
+      "https://img.peterpanz.com/photo/20261114/20169044/6af7d88e6e28f_origin.jpg",
+      "https://img.peterpanz.com/photo/20261114/20169044/6af7d88f14c99_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20315640",
+    "verifiedInfo": "업데이트 2026-12-22",
+    "trustLevel": "verified",
+    "trustBadge": "네이버확인·Z매물"
+  },
+  {
+    "id": "3413606",
+    "title": "안산 본오동 사리역 초역세권 옥탑방 (반려동물O)",
+    "region": "안산시 상록구 본오동",
+    "address": "경기도 안산시 상록구 오목로 58-1 (본오동)",
+    "station": "수인분당선 사리역 초역세권 / 4호선 상록수역 권역",
+    "lineGroup": "line14",
+    "areaGroup": "gyeonggi",
+    "deposit": 300,
+    "rent": 33,
+    "mgmt": 2,
+    "total": 35,
+    "priceNote": "관리비 2만",
+    "size": "전용 23.2m² (7평)",
+    "room": "원룸 · 고층 / 3층",
+    "roofVerified": false,
+    "roofText": "해방촌 부럽지 않은 정취 언급(옥상 사용 범위는 미기재)",
+    "pet": true,
+    "parking": true,
+    "violation": false,
+    "dealType": "중개 (위드부동산공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "풀옵션 올수리, 특약 추가 시 반려동물 가능",
+    "lat": 37.29008936111598,
+    "lng": 126.86450677710002,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW10GRPE1E7RM0ZW1R2YH.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW1AKA7XX6FX3AZFEJEVZ.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW1G790CSGDJBQ6916DCR.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW1PGA3DMHKCRGAEQMQDM.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW1X1JR6EAXNCB7B15M57.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3413606/01KPZEW23ZT61DZ1K2D50R500N.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/3413606",
+    "verifiedInfo": "끌올 15일 전 · 채팅 3 · 관심 14 · 조회 833",
+    "trustLevel": "caution",
+    "trustBadge": "확인 필요 (15일 전)"
   },
   {
     "id": "5402925",
@@ -1914,7 +2475,7 @@
     "pet": false,
     "parking": true,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (TheK공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "풀옵션, 전입신고 가능, 5337009와 동일 건물",
     "lat": 37.48892077134974,
@@ -1925,41 +2486,86 @@
       "https://img.kr.gcp-karroter.net/realty/article/5402925/01MA3WE2RNJ6CAFATE2P7Z4054.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5402925/01MA3WE2ZFVQAFRBERDPD93N5D.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5402925/01MA3WE36372B9N2MR85N4142Z.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5402925",
+    "verifiedInfo": "끌올 2일 전 · 채팅 1 · 관심 5 · 조회 70",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
-    "id": "5446439",
-    "title": "수유동 리모델링 완료 옥탑 풀옵션",
-    "region": "강북구 수유동",
-    "address": "서울특별시 강북구 삼양로111길 40-5 (수유동)",
-    "station": "우이신설 가오리역·4호선 수유역 권역",
-    "lineGroup": "line14",
-    "areaGroup": "north",
-    "deposit": 100,
+    "id": "pp_20337105",
+    "source": "peterpanz",
+    "title": "신축급 컨디션의 리모델링 분리형 원룸 I 역대급 채광 뷰",
+    "region": "관악구 봉천동",
+    "address": "서울특별시 관악구 봉천동 1525-24",
+    "station": "봉천동 (봉천역·당곡역 인근)",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 500,
     "rent": 35,
-    "mgmt": 2,
-    "total": 37,
-    "priceNote": "관리비 2만",
-    "size": "전용 16.5m² (5평)",
-    "room": "원룸 · 5층 / 4층(옥탑)",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
+    "mgmt": 1,
+    "total": 36,
+    "priceNote": "기타 부과 1만원 (공용관리비, 기타관리비, 수도, 인터넷, TV 포함)",
+    "size": "23.8㎡ (7.2평)",
+    "room": "원룸(분리형) · 2층(옥탑)/2층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "2층(옥탑)/2층 · 리모델링 분리형 옥탑 원룸",
     "pet": false,
     "parking": false,
     "violation": false,
     "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "개인 세탁실 완비, 화장실 리모델링, 도배·장판 완료",
-    "lat": 37.642305556198,
-    "lng": 127.01404792799002,
+    "moveIn": "즉시입주",
+    "notes": "네이버확인 + Z매물(수수료 100% 할인) / 전입신고·확정일자 가능 / 개별난방, 벽걸이에어컨, 냉장고, 싱크대, 신발장, 인덕션, CCTV, 인터폰 / 사용승인일 1994.12.26",
+    "lat": 37.4812454,
+    "lng": 126.9405045,
     "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D0APYPYFE6ETRVA895VS.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D0VY4K55NE001T8B4Q4D.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D157WVQV6ZZNEDGMGG79.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D1ES8S0DZ4TPZEXQWS46.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D1QBSM0MMYTVS1G9TSCF.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D206VAQ5B5GMHHZWWNWK.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+      "https://img.peterpanz.com/photo/20261107/20136714/6aeecdcca6c49_origin.jpg",
+      "https://img.peterpanz.com/photo/20261107/20136714/6aeecdcd29cc8_origin.jpg",
+      "https://img.peterpanz.com/photo/20261107/20136714/6aeecdcd8281c_origin.jpg",
+      "https://img.peterpanz.com/photo/20261107/20136714/6aeecdcdf1412_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20337105",
+    "verifiedInfo": "업데이트 2026-12-19",
+    "trustLevel": "verified",
+    "trustBadge": "네이버확인·Z매물"
+  },
+  {
+    "id": "pp_20305512",
+    "source": "peterpanz",
+    "title": "요즘 귀하다는 단독옥탑 프라이빗한 원룸생활",
+    "region": "관악구 봉천동",
+    "address": "서울특별시 관악구 봉천동 635-472",
+    "station": "서울대입구역·봉천역 인근",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 100,
+    "rent": 32,
+    "mgmt": 5,
+    "total": 37,
+    "priceNote": "정액 관리비 5만원 (공용관리비, 수도, 인터넷 포함)",
+    "size": "5㎡ (1.51평)",
+    "room": "원룸(오픈형) · 3층(옥탑)/3층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "3층(옥탑)/3층 · 단독옥탑, 넓디넓은 옥상에서 나만의 헬스장·바베큐장 활용 가능",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "네이버확인 + Z매물(수수료 30% 할인) / 풀옵션, 주차가능 / 전입신고 가능 / 개별난방, 벽걸이에어컨, 냉장고, 세탁기, 싱크대, 신발장, 인덕션, 현관보안, 인터폰 / 사용승인일 2008.08.26",
+    "lat": 37.4891314,
+    "lng": 126.9405532,
+    "images": [
+      "https://img.peterpanz.com/photo/20261213/20305512/6b1e487d60c28_origin.jpg",
+      "https://img.peterpanz.com/photo/20261213/20305512/6b1e487db3a63_origin.jpg",
+      "https://img.peterpanz.com/photo/20261213/20305512/6b1e487e02dcd_origin.jpg",
+      "https://img.peterpanz.com/photo/20261213/20305512/6b1e487e48041_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20305512",
+    "verifiedInfo": "업데이트 2026-12-13 · 네이버 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "네이버확인·Z매물"
   },
   {
     "id": "5131104",
@@ -1981,7 +2587,7 @@
     "pet": false,
     "parking": true,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (주식회사 부동산중개법인보담 관악지점)",
     "moveIn": "즉시 입주",
     "notes": "주차 가능(4대), 남향",
     "lat": 37.489130123805,
@@ -1993,75 +2599,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/5131104/01M8QKJTVWB2SRAT6T3B3ZV307.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5131104/01M8QKJV86KC9M985YMMMYNA2G.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5131104/01M8QKJVG5ZTGJ9HB5C8N1YDG9.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5068527",
-    "title": "1.5룸, 옥상 단독 사용 가능, 풀옵션",
-    "region": "관악구 신림동",
-    "address": "서울특별시 관악구 난곡로34가길 4-10",
-    "station": "관악구 신림동 생활권",
-    "lineGroup": "other",
-    "areaGroup": "sadang",
-    "deposit": 300,
-    "rent": 37,
-    "mgmt": 0,
-    "total": 37,
-    "priceNote": "관리비 없음 (공과금 별도)",
-    "size": "전용 23.14m² (7평)",
-    "room": "분리형 1.5룸 (방1·욕실1, 2/2층)",
-    "roofVerified": true,
-    "roofText": "여유로운 1.5룸 + 옥상 단독 사용 가능",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개 (해피랜드공인중개사)",
-    "moveIn": "즉시 입주",
-    "notes": "저보증금, 풀옵션, 주차·반려동물 불가",
-    "lat": 37.47297771237398,
-    "lng": 126.92084671825002,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4H6WER411HAHX71QY068.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4HDDJQBMRBD03GPHT8NG.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4HMS6TREGVKSJ3QQH8XN.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4HWC4CKASKFQF7W5BH4E.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4J331AH5EXQAA5YTNQSB.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4J9CVY175VWVZVZTSAB8.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "4697170",
-    "title": "가리봉동 복도 단독사용 분리형 옥탑",
-    "region": "구로구 가리봉동",
-    "address": "서울특별시 구로구 디지털로21길 46-1 (가리봉동)",
-    "station": "7호선 남구로역 도보 10분 / 1호선 가디역 도보권",
-    "lineGroup": "line14",
-    "areaGroup": "west",
-    "deposit": 2000,
-    "rent": 30,
-    "mgmt": 7,
-    "total": 37,
-    "priceNote": "관리비 7만(수도·인터넷·TV 포함), 전세 8,000만 가능",
-    "size": "전용 20m² (6평)",
-    "room": "분리형 원룸 · 고층 / 4층",
-    "roofVerified": true,
-    "roofText": "복도 단독사용 명시",
-    "pet": false,
-    "parking": true,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "엘베 없음, 5325279와 동일 건물",
-    "lat": 37.482789277706,
-    "lng": 126.89079590922002,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/4697170/01M9HYX3DMY1SFJ2BE09J1606R.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4697170/01M9HYX3TZRP1CGBPPT703605N.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4697170/01M9HYX4GP589FADZY6KJ7DAX4.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4697170/01M9HYX54WPW4472YEC26Y508N.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4697170/01M9HYX5RAPH78RGBX3GPCC83C.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4697170/01M9HYX6AYK8MXNB96MA6NJD3K.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5131104",
+    "verifiedInfo": "끌올 2일 전 · 채팅 13 · 관심 76 · 조회 1363 · 피터팬 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "5325279",
@@ -2083,7 +2626,7 @@
     "pet": false,
     "parking": true,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (제니공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "주차 3대 가능, 4697170과 동일 건물",
     "lat": 37.48296714691484,
@@ -2095,107 +2638,238 @@
       "https://img.kr.gcp-karroter.net/realty/article/5325279/01M9JKM0DG9FAACE5CDBRA3A2N.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5325279/01M9JKM0MMKT1KJA05HFACHZ12.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5325279/01M9JKM0VH65VDE2JP4D24VFJ0.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5325279",
+    "verifiedInfo": "12일 전 · 채팅 0 · 관심 20 · 조회 240",
+    "trustLevel": "owner_verified",
+    "trustBadge": "당근 확인매물"
   },
   {
-    "id": "5447875",
-    "title": "넓은 옥상마당은 덤 · 깔끔한 분리형 원룸",
-    "region": "동대문구 이문동",
-    "address": "서울특별시 동대문구 이문로28길 52-3",
-    "station": "1호선 외대앞역 도보 11분 (회기역 13분)",
+    "id": "5446439",
+    "title": "수유동 리모델링 완료 옥탑 풀옵션",
+    "region": "강북구 수유동",
+    "address": "서울특별시 강북구 삼양로111길 40-5 (수유동)",
+    "station": "우이신설 가오리역·4호선 수유역 권역",
     "lineGroup": "line14",
     "areaGroup": "north",
-    "deposit": 200,
-    "rent": 38,
-    "mgmt": 0,
-    "total": 38,
-    "priceNote": "관리비 없음 (전기·가스 개별, 수도 안분)",
-    "size": "전용 16.52m² (5평)",
-    "room": "분리형 원룸 (방1·욕실1, 2/2층)",
-    "roofVerified": true,
-    "roofText": "넓은 옥상마당 이용 가능 명시",
+    "deposit": 100,
+    "rent": 35,
+    "mgmt": 2,
+    "total": 37,
+    "priceNote": "관리비 2만",
+    "size": "전용 16.5m² (5평)",
+    "room": "원룸 · 5층 / 4층(옥탑)",
+    "roofVerified": false,
+    "roofText": "옥상 활용 여부 미기재",
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개 (우리부동산공인중개사)",
+    "dealType": "중개 (NEW하이공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "개인 세탁실 완비, 화장실 리모델링, 도배·장판 완료",
+    "lat": 37.642305556198,
+    "lng": 127.01404792799002,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D0APYPYFE6ETRVA895VS.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D0VY4K55NE001T8B4Q4D.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D157WVQV6ZZNEDGMGG79.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D1ES8S0DZ4TPZEXQWS46.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D1QBSM0MMYTVS1G9TSCF.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5446439/01MAE8D206VAQ5B5GMHHZWWNWK.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5446439",
+    "verifiedInfo": "19시간 전 · 채팅 10 · 관심 27 · 조회 260",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "nv_2669024713",
+    "source": "naver",
+    "title": "일반원룸 영광빌 월세 3,000/30 — 가리봉동 깔끔한 화이트톤 인테리어 풀옵션 분리형 원룸",
+    "region": "구로구 가리봉동",
+    "address": "서울시 구로구 가리봉동 132-3",
+    "station": "남구로역(7호선) 도보 약 8분 / 가산디지털단지역(1·7호선) 도보 약 13분",
+    "lineGroup": "line14",
+    "areaGroup": "west",
+    "deposit": 3000,
+    "rent": 30,
+    "mgmt": 7,
+    "total": 37,
+    "priceNote": "보증금 3,000만 / 월세 30만 / 관리비 7만",
+    "size": "전용 16.52㎡",
+    "room": "원룸 (분리형/단층, 방1/욕실1, 4/4층)",
+    "roofVerified": true,
+    "roofText": "옥탑층 내부에 위치한 아늑한 원룸",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주",
+    "notes": "확인매물 | (THE)3PRO공인중개사사무소 | 북동향 | 2021.01.28 사용승인 | 냉장고, 세탁기, 에어컨, TV, 인덕션, 전자레인지",
+    "lat": 37.4828305,
+    "lng": 126.8907763,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261218_81/1797582550331Erb5N_JPEG/2669024713_20261218172906781392.JPG?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261218_279/1797582550326lrRWJ_JPEG/2669024713_20261218172906781406.JPG?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261218_43/1797582550328P1FR4_JPEG/2669024713_20261218172906781407.JPG?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261218_127/1797582550333pu6r1_JPEG/2669024713_20261218172906781409.JPG?type=m400_350"
+    ],
+    "url": "https://new.land.naver.com/rooms?ms=2AIyGi,3zdSkI,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2669024713",
+    "verifiedInfo": "네이버 확인일 26.12.18",
+    "trustLevel": "verified",
+    "trustBadge": "네이버 확인매물"
+  },
+  {
+    "id": "5068527",
+    "title": "1.5룸, 옥상 단독 사용 가능, 풀옵션",
+    "region": "관악구 신림동",
+    "address": "서울특별시 관악구 난곡로34가길 4-10",
+    "station": "관악구 신림동 생활권",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 300,
+    "rent": 37,
+    "mgmt": 0,
+    "total": 37,
+    "priceNote": "관리비 없음 (공과금 별도)",
+    "size": "전용 23.14m² (7평)",
+    "room": "분리형 1.5룸 (방1·욕실1, 2/2층)",
+    "roofVerified": true,
+    "roofText": "여유로운 1.5룸 + 옥상 단독 사용 가능",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (해피랜드공인중개사사무소)",
     "moveIn": "즉시 입주",
     "notes": "저보증금, 풀옵션, 주차·반려동물 불가",
-    "lat": 37.594520197319,
-    "lng": 127.06088786625,
+    "lat": 37.47297771237398,
+    "lng": 126.92084671825002,
     "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTE8005SZASWATH5ZYZF2.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTEFAJG8SFX0SKQD4HXFM.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTEPBR4J97Z4V70Q811KJ.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTEWSJJ653XB1T9H9KVM1.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTF3CHY0FWSQ9SZEK1TH8.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTF97DYN5CHE7ZNYME8ZG.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4H6WER411HAHX71QY068.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4HDDJQBMRBD03GPHT8NG.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4HMS6TREGVKSJ3QQH8XN.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4HWC4CKASKFQF7W5BH4E.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4J331AH5EXQAA5YTNQSB.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5068527/01M7PJ4J9CVY175VWVZVZTSAB8.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5068527",
+    "verifiedInfo": "끌올 23일 전 · 채팅 3 · 관심 32 · 조회 353",
+    "trustLevel": "caution",
+    "trustBadge": "확인 필요 (23일 전)"
   },
   {
-    "id": "3201746",
-    "title": "안산 와동 10평 넓은 풀옵션 옥탑방",
-    "region": "안산시 단원구 와동",
-    "address": "경기도 안산시 단원구 화정천동로6길 15 (와동)",
-    "station": "안산 와동 권역 (4호선 중앙/고잔 버스)",
-    "lineGroup": "other",
-    "areaGroup": "gyeonggi",
-    "deposit": 300,
-    "rent": 34,
-    "mgmt": 4,
-    "total": 38,
-    "priceNote": "관리비 4만",
-    "size": "전용 33m² (10평)",
-    "room": "원룸(방1+주방겸거실) · 3층 / 3층",
-    "roofVerified": false,
-    "roofText": "옥상 깨끗하게 방수됨 언급(거주자 활용 여부는 미기재)",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "10평 넓은 구조, 조용한 건물",
-    "lat": 37.346520526647005,
-    "lng": 126.82049653127001,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54Y14X1F6D4W823QR247A.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54YCS7RTXAJD9YDR44JMW.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54YNGD37SXCRDAZHEJJY3.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54YY8NYJ1P4TG51XAC2A7.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54Z6E3MPY3NCGJ0HWAJJ7.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54ZEWEHK6TMDGN0F2RDMN.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "4384749",
-    "title": "신림동 관악산역 도보 12분 옥탑 원룸",
+    "id": "pp_20277717",
+    "source": "peterpanz",
+    "title": "\"허위ZERO\"[신림동] 여성 취향저격🔥",
     "region": "관악구 신림동",
-    "address": "서울특별시 관악구 서림7길 77 (신림동)",
-    "station": "신림선 관악산역 도보 12분",
+    "address": "서울특별시 관악구 신림동 103-169",
+    "station": "신림동 (서원역·신림역 인근)",
     "lineGroup": "other",
     "areaGroup": "sadang",
     "deposit": 300,
     "rent": 33,
     "mgmt": 5,
     "total": 38,
-    "priceNote": "관리비 5만",
-    "size": "전용 20m² (6평)",
-    "room": "원룸 · 5층 / 5층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
+    "priceNote": "정액 관리비 5만원 (공용관리비 포함)",
+    "size": "20㎡ (6.05평)",
+    "room": "원룸(오픈형) · 5층(옥탑)/5층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "5층(옥탑)/5층 · 대장상 용도는 최고층 5층(다중주택) 건물의 옥탑1층(계단탑)",
     "pet": false,
-    "parking": true,
+    "parking": false,
     "violation": false,
     "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "주차 5대 가능",
-    "lat": 37.47232996723299,
-    "lng": 126.94252940779,
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "집주인 인증 + 네이버확인 + Z매물(수수료 100% 할인) / 전입신고 가능 / 벽걸이에어컨, 냉장고, 세탁기, 싱크대, 옷장, 전자레인지, 인덕션레인지 / 사용승인일 1998.06.30",
+    "lat": 37.4723342,
+    "lng": 126.9425237,
     "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/4384749/01M7V4HRWZCMC0TWHA2T0N2PYR.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4384749/01M7V4HSQ70KN41ZWEZ2NPYBFD.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4384749/01M7V4HTC2CNJJRRCJCV6NV4SE.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4384749/01M7V4HTZS8ZW3BQAF9YFSZK1R.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+      "https://img.peterpanz.com/photo/20260903/19848606/6a98dc6aec307_origin.jpg",
+      "https://img.peterpanz.com/photo/20260903/19848606/6a98dc6bb7cdf_origin.jpg",
+      "https://img.peterpanz.com/photo/20260903/19848606/6a98dc6c4042a_origin.jpg",
+      "https://img.peterpanz.com/photo/20260903/19848606/6a98dc6ce5165_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20277717",
+    "verifiedInfo": "업데이트 2026-12-22 · 당근 교차확인 · 네이버 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "집주인인증·네이버확인"
+  },
+  {
+    "id": "pp_20340660",
+    "source": "peterpanz",
+    "title": "\"허위ZERO\"[숭실대입구역] 1인가구 여성취향저격🔥",
+    "region": "동작구 상도동",
+    "address": "서울특별시 동작구 상도동 126-91",
+    "station": "숭실대입구역 인근",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 300,
+    "rent": 38,
+    "mgmt": 0,
+    "total": 38,
+    "priceNote": "관리비 없음 (공과금 등 별도)",
+    "size": "20㎡ (6.05평)",
+    "room": "원룸(오픈형) · 3층(옥탑)/3층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "3층(옥탑)/3층 · 건축물대장상 최고층 3층 건물에 표시되지 않은 옥탑층",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "네이버확인 + Z매물(수수료 100% 할인) / 전입신고 가능 / 벽걸이에어컨, 냉장고, 세탁기, 싱크대, 가스레인지 / 사용승인일 1990.06.01",
+    "lat": 37.4919386,
+    "lng": 126.9542894,
+    "images": [
+      "https://img.peterpanz.com/photo/20260918/19919343/6aacbfc3666cc_origin.jpg",
+      "https://img.peterpanz.com/photo/20260918/19919343/6aacbfc432123_origin.jpg",
+      "https://img.peterpanz.com/photo/20260918/19919343/6aacbfc4c9762_origin.jpg",
+      "https://img.peterpanz.com/photo/20260918/19919343/6aacbfc576f75_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20340660",
+    "verifiedInfo": "업데이트 2026-12-22 · 네이버 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "네이버확인·Z매물"
+  },
+  {
+    "id": "pp_20234701",
+    "source": "peterpanz",
+    "title": "🩷잠만주무실분들 침대옵션 깔끔한컨디션,단독옥탑방🩷",
+    "region": "관악구 신림동",
+    "address": "서울특별시 관악구 신림동 1667-9 대광솔레 오피스텔",
+    "station": "2호선 구로디지털단지역 도보 10분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 300,
+    "rent": 30,
+    "mgmt": 8,
+    "total": 38,
+    "priceNote": "기타 부과 8만원 (공용관리비, 기타관리비, 인터넷 포함)",
+    "size": "17.15㎡ (5.19평)",
+    "room": "원룸(오픈형) · 8층(옥탑)/8층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "8층(옥탑)/8층 · 구로디지털단지역 단독옥탑",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "네이버확인 + Z매물(수수료 100% 할인) / 엘리베이터 있음 / 전입신고·확정일자 가능 / 개별난방, 벽걸이에어컨, 침대, CCTV / 사용승인일 2002.10.14",
+    "lat": 37.4796693,
+    "lng": 126.9011093,
+    "images": [
+      "https://img.peterpanz.com/photo/20261128/20234701/6b0a8bc00257b_origin.jpg",
+      "https://img.peterpanz.com/photo/20261128/20234701/6b0a8bc07af95_origin.jpg",
+      "https://img.peterpanz.com/photo/20261128/20234701/6b0a8bc0eba54_origin.jpg",
+      "https://img.peterpanz.com/photo/20261128/20234701/6b0a8bc1658a3_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20234701",
+    "verifiedInfo": "업데이트 2026-11-28 · 네이버 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "네이버확인·Z매물"
   },
   {
     "id": "5173673",
@@ -2217,7 +2891,7 @@
     "pet": false,
     "parking": true,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (새로공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "주차 3대 가능",
     "lat": 37.49016245674498,
@@ -2229,7 +2903,83 @@
       "https://img.kr.gcp-karroter.net/realty/article/5173673/01M8GB2G1WWNHDKJWTR4FG12J7.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5173673/01M8GB2GFJM0G3NP6XDGVNVM3N.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5173673/01M8GB2GR24SXEN0AG8HPHTW9W.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5173673",
+    "verifiedInfo": "끌올 7일 전 · 채팅 2 · 관심 11 · 조회 468 · 피터팬 교차확인 · 네이버 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "nv_2669192224",
+    "source": "naver",
+    "title": "집주인 기타 월세 500/36 — 이수역총신대 역세권으로 편리한 출퇴근",
+    "region": "동작구 사당동",
+    "address": "서울시 동작구 사당동 150-17",
+    "station": "이수역(총신대입구역, 4·7호선) 역세권",
+    "lineGroup": "line14",
+    "areaGroup": "sadang",
+    "deposit": 500,
+    "rent": 36,
+    "mgmt": 2,
+    "total": 38,
+    "priceNote": "보증금 500만 / 월세 36만 / 관리비 2만",
+    "size": "공급 33㎡ / 전용 33㎡",
+    "room": "원룸 (분리형/단층, 방1/욕실1, 2/2층)",
+    "roofVerified": true,
+    "roofText": "이수역(총신대역) 역세권 으로 넓은 분리형 옥탑 분리형 원룸",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (기타 월세)",
+    "moveIn": "즉시입주 협의가능",
+    "notes": "집주인 확인매물 | 이앤박공인중개사사무소 | 남향 | 융자금 없음 | 1993.11.01 사용승인 | 냉장고, 세탁기, 싱크대",
+    "lat": 37.4847411,
+    "lng": 126.9784798,
+    "images": [],
+    "url": "https://new.land.naver.com/rooms?ms=2AIDKE,3zhphe,16&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2669192224",
+    "verifiedInfo": "네이버 확인일 26.12.19",
+    "trustLevel": "owner_verified",
+    "trustBadge": "네이버 집주인확인"
+  },
+  {
+    "id": "5447875",
+    "title": "넓은 옥상마당은 덤 · 깔끔한 분리형 원룸",
+    "region": "동대문구 이문동",
+    "address": "서울특별시 동대문구 이문로28길 52-3",
+    "station": "1호선 외대앞역 도보 11분 (회기역 13분)",
+    "lineGroup": "line14",
+    "areaGroup": "north",
+    "deposit": 200,
+    "rent": 38,
+    "mgmt": 0,
+    "total": 38,
+    "priceNote": "관리비 없음 (전기·가스 개별, 수도 안분)",
+    "size": "전용 16.52m² (5평)",
+    "room": "분리형 원룸 (방1·욕실1, 2/2층)",
+    "roofVerified": true,
+    "roofText": "넓은 옥상마당 이용 가능 명시",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (우리부동산공인중개사사무소)",
+    "moveIn": "즉시 입주",
+    "notes": "저보증금, 풀옵션, 주차·반려동물 불가",
+    "lat": 37.594520197319,
+    "lng": 127.06088786625,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTE8005SZASWATH5ZYZF2.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTEFAJG8SFX0SKQD4HXFM.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTEPBR4J97Z4V70Q811KJ.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTEWSJJ653XB1T9H9KVM1.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTF3CHY0FWSQ9SZEK1TH8.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5447875/01MAEDTF97DYN5CHE7ZNYME8ZG.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5447875",
+    "verifiedInfo": "18시간 전 · 채팅 4 · 관심 21 · 조회 130",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "5415797",
@@ -2251,7 +3001,7 @@
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (조이공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
     "notes": "8평 분리형, 1호선 부천역 버스/도보권",
     "lat": 37.49458046247901,
@@ -2262,273 +3012,51 @@
       "https://img.kr.gcp-karroter.net/realty/article/5415797/01MA6NAHHTHC7QS009SQSHJ59D.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5415797/01MA6NAHSQ1J51E6DBJMB6MXSA.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5415797/01MA6NAJ3A87P1H985NR6Q9PYB.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5415797",
+    "verifiedInfo": "4일 전 · 채팅 2 · 관심 3 · 조회 97",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
-    "id": "3813189",
-    "title": "부천 신중동역 도보 3~6분 단기·중기 옥탑",
-    "region": "부천시 원미구 중동",
-    "address": "경기도 부천시 원미구 중동로262번길 76 중동프라자",
-    "station": "7호선 신중동역 도보 3~6분",
+    "id": "3201746",
+    "title": "안산 와동 10평 넓은 풀옵션 옥탑방",
+    "region": "안산시 단원구 와동",
+    "address": "경기도 안산시 단원구 화정천동로6길 15 (와동)",
+    "station": "안산 와동 권역 (4호선 중앙/고잔 버스)",
     "lineGroup": "other",
     "areaGroup": "gyeonggi",
-    "deposit": 5,
-    "rent": 39,
-    "mgmt": 0,
-    "total": 39,
-    "priceNote": "관리비 없음, 보증금 5만(방 타입별 30만원대~)",
-    "size": "전용 미기재",
-    "room": "원룸(1인실·공용주방) · 3층 / 3층",
+    "deposit": 300,
+    "rent": 34,
+    "mgmt": 4,
+    "total": 38,
+    "priceNote": "관리비 4만",
+    "size": "전용 33m² (10평)",
+    "room": "원룸(방1+주방겸거실) · 3층 / 3층",
     "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
+    "roofText": "옥상 깨끗하게 방수됨 언급(거주자 활용 여부는 미기재)",
     "pet": false,
     "parking": false,
     "violation": false,
-    "dealType": "직거래",
+    "dealType": "중개 (행운공인중개사사무소)",
     "moveIn": "즉시 입주 가능",
-    "notes": "방안 개인화장실, 공용주방, 단기·중기 가능",
-    "lat": 37.50234283799901,
-    "lng": 126.77316378,
+    "notes": "10평 넓은 구조, 조용한 건물",
+    "lat": 37.346520526647005,
+    "lng": 126.82049653127001,
     "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/3813189/01KX38C5Z6WFXKNM77M4CX88MP.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3813189/01KX38C685ZB8J8XSF964XQQ87.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3813189/01KX38C6GQYNHH7S7PWRDZYJS1.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3813189/01KX38C6TQJG7VR5F5BS6BVEN8.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3813189/01KX38C75CB0VTG0ZVT86W25Y7.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3813189/01KX38C7FDP4PBDVRF1TPMJ2G7.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5389388",
-    "title": "신림동 보증금 50만 꼭대기층 (주방 없음)",
-    "region": "관악구 신림동",
-    "address": "서울특별시 관악구 대학4길 15 (신림동)",
-    "station": "신림선 서울대벤처타운역 도보 8분 / 관악산역 도보 15분",
-    "lineGroup": "other",
-    "areaGroup": "sadang",
-    "deposit": 50,
-    "rent": 30,
-    "mgmt": 9,
-    "total": 39,
-    "priceNote": "보증금 50만 / 관리비 9만",
-    "size": "전용 19.9m² (6평)",
-    "room": "원룸 · 3층 / 3층",
-    "roofVerified": false,
-    "roofText": "단독옥탑 아니며 꼭대기층(방음 우수), 옥상 활용 미기재",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "주방 없음(인덕션 등 취사시설 미비 주의)",
-    "lat": 37.469552964141,
-    "lng": 126.93690378631,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5389388/01MA1B9G8SV67B32SHRMVVBJ3J.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5389388/01MA1B9GFFM5QSR4KRCBT5933Q.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5389388/01MA1B9GN96TP6MBYEXAYFTQWR.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5389388/01MA1B9GY0RME88YKGDWKHNX37.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5389388/01MA1B9H6TW40AYFCKV9S4F45P.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5389388/01MA1B9HFNG13AEJN635YABKX3.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5435744",
-    "title": "종암동 고려대역 6분 남향 풀옵션 옥탑",
-    "region": "성북구 종암동",
-    "address": "서울특별시 성북구 종암로3길 37-11 (종암동)",
-    "station": "6호선 고려대역 도보 6분",
-    "lineGroup": "other",
-    "areaGroup": "north",
-    "deposit": 100,
-    "rent": 30,
-    "mgmt": 10,
-    "total": 40,
-    "priceNote": "관리비 10만",
-    "size": "전용 14.1m² (4평)",
-    "room": "원룸 · 4층 / 4층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": false,
-    "violation": true,
-    "dealType": "중개",
-    "moveIn": "12/31(목) 이후",
-    "notes": "학생전용, 남향, 위반건축물 표기, 전입 가능",
-    "lat": 37.59250741384601,
-    "lng": 127.03430751712,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JCQK0FCHZ4P1GQ5Y8EGV.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JD178A5ZMV75GRXZQFPB.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JDA9WTW6DEZ9G6RBJ2GG.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JDJC1Q2V1MXGMAKY3SV7.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JDTBVNWBY4MMD7HKY29D.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JE4WFTTFYVHPS9ZX6NH9.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5100705",
-    "title": "신월동 직거래 13평 산세권 홈쉐어 옥탑",
-    "region": "양천구 신월동",
-    "address": "서울 양천구 남부순환로82길 17",
-    "station": "신월동 강신중학교 인근",
-    "lineGroup": "other",
-    "areaGroup": "west",
-    "deposit": 100,
-    "rent": 40,
-    "mgmt": 0,
-    "total": 40,
-    "priceNote": "관리비 없음, 단기 가능",
-    "size": "전용 42.79m² (13평)",
-    "room": "단독/전원주택 방3 · 3층 / 3층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": true,
-    "parking": true,
-    "violation": false,
-    "dealType": "직거래",
-    "moveIn": "즉시 입주 가능",
-    "notes": "홈쉐어 형태(방3), 반려동물·주차 가능",
-    "lat": 37.51545651719601,
-    "lng": 126.83787668065,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5100705/01M80SKMJBCD2BXWAVY7WHN77M.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5100705/01M80SKMSBH7NQVV8QYRE0CRKV.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5100705/01M80SKMXNB4WH61KBE3901K7T.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5100705/01M80SKN2K2RHQ9DJ55HSNG59B.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5100705/01M80SKN67ENCBKTMWC0KJHXFB.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "4096739",
-    "title": "부천 원종동 옥상 혼자 사용·바베큐 가능 옥탑",
-    "region": "부천시 오정구 원종동",
-    "address": "경기도 부천시 오정구 성오로117번길 34-5 (원종동)",
-    "station": "서해선 원종역 도보 11분",
-    "lineGroup": "other",
-    "areaGroup": "gyeonggi",
-    "deposit": 400,
-    "rent": 40,
-    "mgmt": 0,
-    "total": 40,
-    "priceNote": "관리비 0원",
-    "size": "전용 19.8m² (6평)",
-    "room": "원룸 · 2층 / 2층",
-    "roofVerified": true,
-    "roofText": "탁트인 옥상을 혼자 사용 가능(바베큐 가능), 옥상 마당 명시",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "풀옵션(TV·전자레인지 포함), 남향, 공실",
-    "lat": 37.524126630300984,
-    "lng": 126.79792158424,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/4096739/01MAE8EKD2D2RYRV0JXFY30GVX.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4096739/01MAE8EM4SZ6FKDD5XVS3FGQKW.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/4096739/01MAE8EMVBQR2Y6A4EZ594WTFC.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5119103",
-    "title": "낙성대역 5분 · 깔끔한 단독 옥탑 (사당 1정거장)",
-    "region": "관악구 봉천동",
-    "address": "서울특별시 관악구 낙성대역길 77",
-    "station": "2호선 낙성대역 도보 5분 (사당역 1정거장)",
-    "lineGroup": "other",
-    "areaGroup": "sadang",
-    "deposit": 500,
-    "rent": 30,
-    "mgmt": 10,
-    "total": 40,
-    "priceNote": "보증금 조정 가능",
-    "size": "전용 16.52~19.51m² (5~5.9평)",
-    "room": "오픈형 원룸 (방1·욕실1, 4/4층 옥상)",
-    "roofVerified": true,
-    "roofText": "단독 옥탑 (사당역 최인접, 옥상 활용 범위 확인 권장)",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주",
-    "notes": "전입신고·확정일자 가능, 주차 불가",
-    "lat": 37.474838759797,
-    "lng": 126.96323002661,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5119103/01M8QK80CQ4AZ0WM5ABWXH7952.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5119103/01M8QK813FRT6FZ67YJAAJP9ES.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5119103/01M8QK81TTX6HH97NJ8R0PWK96.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5119103/01M8QK82F2CVPFT7W5EJS7S7Q1.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5449162",
-    "title": "신정네거리역 4분 넓은 옥탑 사용 가능 원룸",
-    "region": "양천구 신정동",
-    "address": "서울특별시 양천구 오목로24길 15-1 (신정동)",
-    "station": "2호선 신정네거리역 도보 4~6분 / 5호선 신정역 도보 7~8분",
-    "lineGroup": "other",
-    "areaGroup": "west",
-    "deposit": 500,
-    "rent": 40,
-    "mgmt": 0,
-    "total": 40,
-    "priceNote": "관리비 0원, 보증금·월세 조정 가능",
-    "size": "전용 9m² (3평)",
-    "room": "원룸 · 2층 / 2층",
-    "roofVerified": true,
-    "roofText": "깔끔하고 방만큼 넓은 옥탑도 사용할 수 있음 명시",
-    "pet": false,
-    "parking": true,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "주차 1대(확인 필요), 전입·확정일자 가능",
-    "lat": 37.52292428029799,
-    "lng": 126.85242505854,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ5FF6VPWXJ8FA11HQR13.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ62YWMXZ614RY66HTP7V.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ6MZ9B2RW1H3KCDQ2FDN.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ77CSFD187FPE4TRD3KX.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ7W56DSHAK36RCDKXE9M.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ8KXTCMJJ942PWFD83ZT.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5413399",
-    "title": "신정동 옥탑 마당·풀옵션 원룸",
-    "region": "양천구 신정동",
-    "address": "서울특별시 양천구 오목로24길 15-1 (신정동)",
-    "station": "2호선 신정네거리역 도보 6분 / 5호선 신정역 도보 8분",
-    "lineGroup": "other",
-    "areaGroup": "west",
-    "deposit": 500,
-    "rent": 40,
-    "mgmt": 0,
-    "total": 40,
-    "priceNote": "관리비 0원",
-    "size": "전용 19.5m² (6평)",
-    "room": "원룸 · 2층 / 2층",
-    "roofVerified": true,
-    "roofText": "옥탑 마당 있음 명시",
-    "pet": false,
-    "parking": true,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "대장상 물탱크실 주거 개조, 5449162·5323678과 동일 주소",
-    "lat": 37.523102149505846,
-    "lng": 126.85229558829421,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5413399/01MA6PQEF4DFYG2ST035C862E3.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5413399/01MA6PQERMX3JHXTYK4BB17HT7.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5413399/01MA6PQF1HFB64KARBBR9BVJ76.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5413399/01MA6PQFBMFEZX36FGKMC4CRSN.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5413399/01MA6PQFMB2RZJW10YVH6GQJ8H.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5413399/01MA6PQFXGM4WSJAZVKCC0WHKW.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54Y14X1F6D4W823QR247A.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54YCS7RTXAJD9YDR44JMW.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54YNGD37SXCRDAZHEJJY3.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54YY8NYJ1P4TG51XAC2A7.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54Z6E3MPY3NCGJ0HWAJJ7.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3201746/01KMS54ZEWEHK6TMDGN0F2RDMN.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/3201746",
+    "verifiedInfo": "끌올 22일 전 · 채팅 3 · 관심 3 · 조회 455",
+    "trustLevel": "caution",
+    "trustBadge": "확인 필요 (22일 전)"
   },
   {
     "id": "4775948",
@@ -2562,173 +3090,12 @@
       "https://img.kr.gcp-karroter.net/realty/article/4775948/01MA15W8CZSQBAEZVZX4V43SP8.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4775948/01MA15W8KTFWNM8587WPAYWX77.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/4775948/01MA15W8W0QKPM2CS8ESJVYS2E.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5325830",
-    "title": "용산 후암동 옥탑층 원룸 (남자 전용)",
-    "region": "용산구 후암동",
-    "address": "서울특별시 용산구 후암로 28-1 (후암동)",
-    "station": "4호선 숙대입구역·1호선 남영역 도보권",
-    "lineGroup": "line14",
-    "areaGroup": "north",
-    "deposit": 500,
-    "rent": 38,
-    "mgmt": 2,
-    "total": 40,
-    "priceNote": "관리비 2만(수도 포함)",
-    "size": "전용 14.8m² (4.5평)",
-    "room": "원룸 · 4층 / 4층(옥탑 3가구)",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능(협의 가능)",
-    "notes": "남자 전용, 공용세탁기, 엘베 없음, 전입·확정 가능",
-    "lat": 37.54850939272501,
-    "lng": 126.9779961622,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WWW7V1BFF60GATT1R617.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WX5HH410MMZ81D7WKBJK.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WXDNK784F1TM034KTTM1.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WXPZXFBVEGY16JHG8FHM.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WY1CK69B4X78D1Y70EKB.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5323678",
-    "title": "신정네거리역 5분 풀옵션 분리형 옥탑",
-    "region": "양천구 신정동",
-    "address": "서울특별시 양천구 오목로24길 15-1 (신정동)",
-    "station": "2호선 신정네거리역 도보 6분 / 5호선 신정역 도보 8분",
-    "lineGroup": "other",
-    "areaGroup": "west",
-    "deposit": 500,
-    "rent": 40,
-    "mgmt": 0,
-    "total": 40,
-    "priceNote": "관리비 0원",
-    "size": "전용 19.83m² (6평)",
-    "room": "분리형 원룸 · 3층 / 2층(옥탑)",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "남향 채광, 풀옵션, 5449162·5413399와 동일 주소",
-    "lat": 37.52271492784174,
-    "lng": 126.85235744530861,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5323678/01M9J69HKJDNX0CZ770NFY2ZFF.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5323678/01M9J69HR5BFF6QWEFYK75RABQ.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5323678/01M9J69HX99MMTVMVC3KNP6D9D.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5323678/01M9J69J4DVX5R9BWXHD0CGZKZ.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "3617281",
-    "title": "낙성대역 도보 5분 깔끔한 옥탑 원룸",
-    "region": "관악구 봉천동",
-    "address": "서울특별시 관악구 낙성대역길 77 (봉천동)",
-    "station": "2호선 낙성대역 도보 5분 (사당역 1정거장)",
-    "lineGroup": "other",
-    "areaGroup": "sadang",
-    "deposit": 500,
-    "rent": 30,
-    "mgmt": 10,
-    "total": 40,
-    "priceNote": "관리비 10만",
-    "size": "전용 18m² (5평)",
-    "room": "원룸 · 4층 / 4층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "사당역 접근성 우수(낙성대역 도보 5분), 3634624와 동일 건물",
-    "lat": 37.47501662900584,
-    "lng": 126.96310055636421,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/3617281/01M7PTXMVNJ27T8JKDPV4YZE05.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3617281/01M7PTXNGVKKCS6FPXAR3EX337.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3617281/01M7PTXP1C98B9SHRCKZJZM2NT.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3617281/01M7PTXPKPJMY9XCG4RH2C7KNP.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3617281/01M7PTXQ7QZ41FZRAEQR3ERYS7.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "3634624",
-    "title": "낙성대역 5분 5평 옥탑 원룸",
-    "region": "관악구 봉천동",
-    "address": "서울특별시 관악구 낙성대역길 77 (봉천동)",
-    "station": "2호선 낙성대역 도보 5분 (사당역 1정거장)",
-    "lineGroup": "other",
-    "areaGroup": "sadang",
-    "deposit": 500,
-    "rent": 30,
-    "mgmt": 10,
-    "total": 40,
-    "priceNote": "관리비 10만",
-    "size": "전용 16.5m² (5평)",
-    "room": "원룸 · 4층 / 4층",
-    "roofVerified": false,
-    "roofText": "옥상 활용 여부 미기재",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개",
-    "moveIn": "즉시 입주 가능",
-    "notes": "전입·확정 가능, 3617281과 동일 건물",
-    "lat": 37.47462940734075,
-    "lng": 126.96316241337861,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8J5CA3E349QCD43K1EY3.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8JDWTNP7MZWEJEA77A21.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8JNYKS78R8N5MRPWPVR5.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8JXZHY23V4E1Y1DVT9N8.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8K5Q5C2JGNHC64462C3S.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8KCS9VDKMEDDN0HEFNRJ.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
-  },
-  {
-    "id": "5293194",
-    "title": "옥탑 단독 사용 · 분리형 원룸",
-    "region": "금천구 독산동",
-    "address": "서울특별시 금천구 문성로3가길 7-1",
-    "station": "1호선 독산역·구로디지털단지 버스 권역",
-    "lineGroup": "line14",
-    "areaGroup": "west",
-    "deposit": 2000,
-    "rent": 39,
-    "mgmt": 1,
-    "total": 40,
-    "priceNote": "관리비 1만",
-    "size": "전용 19.83m² (6평)",
-    "room": "분리형 원룸 (방1·욕실1, 3층 고층)",
-    "roofVerified": true,
-    "roofText": "옥탑 단독 사용 명시",
-    "pet": false,
-    "parking": false,
-    "violation": false,
-    "dealType": "중개 (더라온부동산중개법인)",
-    "moveIn": "즉시 입주",
-    "notes": "남동향, 주차 여부 확인 필요",
-    "lat": 37.47755470402601,
-    "lng": 126.90777634731,
-    "images": [
-      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXG10GCXA42CX9E35QYXD.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXG9FSC3ACRN5HHAW1EVT.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXGJ2G0CP88E5WMG17VN0.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXGTMYV2MEXR8SMEBZKY7.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXH00ERQYQF7NMRZ2PD27.png?q=95&s=1440x1440&t=inside&service=realty",
-      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXH72QTZWZC1HM1MN1MM1.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4775948",
+    "verifiedInfo": "끌올 19일 전 · 채팅 20 · 관심 71 · 조회 1066",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(기타)"
   },
   {
     "id": "5337036",
@@ -2762,7 +3129,389 @@
       "https://img.kr.gcp-karroter.net/realty/article/5337036/01MA42HKJ8F32QJT80CKQVY5KG.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5337036/01MA42HKRKXYTWJ9FJW9R4TBVD.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5337036/01MA42HKZG83ZV5SJSBN6YC982.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5337036",
+    "verifiedInfo": "끌올 6일 전 · 채팅 12 · 관심 31 · 조회 349",
+    "trustLevel": "direct",
+    "trustBadge": "직거래(세입자)"
+  },
+  {
+    "id": "nv_2663843655",
+    "source": "naver",
+    "title": "집주인 일반원룸 월세 400/40 — 가성비옥탑 분리형 풀옵션 즉시입주",
+    "region": "관악구 봉천동",
+    "address": "서울시 관악구 봉천동 1583-9",
+    "station": "서울대입구역(2호선) 도보 약 12분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 400,
+    "rent": 40,
+    "mgmt": 0,
+    "total": 40,
+    "priceNote": "보증금 400만 / 월세 40만 / 관리비 0원",
+    "size": "전용 19.83㎡",
+    "room": "원룸 (분리형/단층, 방1/욕실1, 2/2층)",
+    "roofVerified": true,
+    "roofText": "가성비옥탑 분리형 풀옵션 즉시입주",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (일반원룸 월세)",
+    "moveIn": "즉시입주",
+    "notes": "집주인 확인매물 | 지니공인중개사사무소(이실장플러스) | 북서향 | 1989.12.23 사용승인 | 에어컨, 세탁기, 냉장고, 싱크대, 가스레인지, 전자레인지",
+    "lat": 37.4776118,
+    "lng": 126.947747,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261208_260/1796713271252E4Vom_JPEG/2663843655_20261208160110477625.jpg?type=m400_350",
+      "https://landthumb-phinf.pstatic.net/20261208_108/1796713271257NdROq_JPEG/2663843655_20261208160110477634.jpg?type=m400_350"
+    ],
+    "url": "https://new.land.naver.com/rooms?ms=2AIsCu,3zgytc,15&a=APT:OPST:ABYG:OBYG:GM:OR:DDDGG:JWJT:SGJT:VL&b=B2&d=40&e=RETAIL&y=ROOFTOP&aa=SMALLSPCRENT&articleNo=2663843655",
+    "verifiedInfo": "네이버 확인일 26.11.24",
+    "trustLevel": "owner_verified",
+    "trustBadge": "네이버 집주인확인"
+  },
+  {
+    "id": "pp_20235612",
+    "source": "peterpanz",
+    "title": "\"허위ZERO\"[낙성대역] 1인가구 여성취향저격🔥",
+    "region": "관악구 봉천동",
+    "address": "서울특별시 관악구 봉천동 196-4 풍원빌딩",
+    "station": "낙성대역 인근",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 500,
+    "rent": 30,
+    "mgmt": 10,
+    "total": 40,
+    "priceNote": "정액 관리비 10만원 (공용관리비, 수도, 가스, 난방, 인터넷 포함)",
+    "size": "18㎡ (5.44평)",
+    "room": "원룸(오픈형) · 4층(옥탑)/4층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "4층(옥탑)/4층 · 대장상 총 4층 건물에 표시되지 않은 옥탑층",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "집주인 인증 + 네이버확인 + Z매물(수수료 100% 할인) / 전입신고 가능 / 개별난방, 벽걸이에어컨, 냉장고, 세탁기, 싱크대 / 사용승인일 1991.12.27",
+    "lat": 37.4748431,
+    "lng": 126.9632174,
+    "images": [
+      "https://img.peterpanz.com/photo/20261129/20235612/6b0b925aac04b_origin.jpg",
+      "https://img.peterpanz.com/photo/20261129/20235612/6b0b925b61ffc_origin.jpg",
+      "https://img.peterpanz.com/photo/20261129/20235612/6b0b925c04754_origin.jpg",
+      "https://img.peterpanz.com/photo/20261129/20235612/6b0b925ca5cba_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20235612",
+    "verifiedInfo": "업데이트 2026-12-22 · 당근 교차확인 · 네이버 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "집주인인증·네이버확인"
+  },
+  {
+    "id": "5449162",
+    "title": "신정네거리역 4분 넓은 옥탑 사용 가능 원룸",
+    "region": "양천구 신정동",
+    "address": "서울특별시 양천구 오목로24길 15-1 (신정동)",
+    "station": "2호선 신정네거리역 도보 4~6분 / 5호선 신정역 도보 7~8분",
+    "lineGroup": "other",
+    "areaGroup": "west",
+    "deposit": 500,
+    "rent": 40,
+    "mgmt": 0,
+    "total": 40,
+    "priceNote": "관리비 0원, 보증금·월세 조정 가능",
+    "size": "전용 9m² (3평)",
+    "room": "원룸 · 2층 / 2층",
+    "roofVerified": true,
+    "roofText": "깔끔하고 방만큼 넓은 옥탑도 사용할 수 있음 명시",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "dealType": "중개 (집토스부동산중개남부점)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "주차 1대(확인 필요), 전입·확정일자 가능",
+    "lat": 37.52292428029799,
+    "lng": 126.85242505854,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ5FF6VPWXJ8FA11HQR13.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ62YWMXZ614RY66HTP7V.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ6MZ9B2RW1H3KCDQ2FDN.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ77CSFD187FPE4TRD3KX.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ7W56DSHAK36RCDKXE9M.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5449162/01MAEDZ8KXTCMJJ942PWFD83ZT.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5449162",
+    "verifiedInfo": "17시간 전 · 채팅 0 · 관심 3 · 조회 56 · 피터팬 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "pp_20340659",
+    "source": "peterpanz",
+    "title": "\"허위ZERO\"[서울대입구역] 1인가구 여성취향저격🔥",
+    "region": "관악구 봉천동",
+    "address": "서울특별시 관악구 봉천동 1578-39",
+    "station": "서울대입구역 인근",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 500,
+    "rent": 40,
+    "mgmt": 0,
+    "total": 40,
+    "priceNote": "관리비 없음 (공과금 등 별도)",
+    "size": "23㎡ (6.96평)",
+    "room": "원룸(분리형) · 2층(옥탑)/2층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "2층(옥탑)/2층 · 대장상 최고층 2층 건물에 표시되지 않은 옥탑층",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "집주인 인증 + 네이버확인 + Z매물(수수료 100% 할인) / 전입신고 가능 / 벽걸이에어컨, 냉장고, 세탁기, 싱크대, 가스레인지 / 사용승인일 1993.09.08",
+    "lat": 37.4773471,
+    "lng": 126.9467341,
+    "images": [
+      "https://img.peterpanz.com/photo/20261119/20192851/6afe89aeed45f_origin.jpg",
+      "https://img.peterpanz.com/photo/20261119/20192851/6afe89afbc125_origin.jpg",
+      "https://img.peterpanz.com/photo/20261119/20192851/6afe89b07354b_origin.jpg",
+      "https://img.peterpanz.com/photo/20261119/20192851/6afe89b134341_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20340659",
+    "verifiedInfo": "업데이트 2026-12-22 · 네이버 교차확인",
+    "trustLevel": "owner_verified",
+    "trustBadge": "집주인인증·네이버확인"
+  },
+  {
+    "id": "5435744",
+    "title": "종암동 고려대역 6분 남향 풀옵션 옥탑",
+    "region": "성북구 종암동",
+    "address": "서울특별시 성북구 종암로3길 37-11 (종암동)",
+    "station": "6호선 고려대역 도보 6분",
+    "lineGroup": "other",
+    "areaGroup": "north",
+    "deposit": 100,
+    "rent": 30,
+    "mgmt": 10,
+    "total": 40,
+    "priceNote": "관리비 10만",
+    "size": "전용 14.1m² (4평)",
+    "room": "원룸 · 4층 / 4층",
+    "roofVerified": false,
+    "roofText": "옥상 활용 여부 미기재",
+    "pet": false,
+    "parking": false,
+    "violation": true,
+    "dealType": "중개 (정재묵공인중개사사무소)",
+    "moveIn": "12/31(목) 이후",
+    "notes": "학생전용, 남향, 위반건축물 표기, 전입 가능",
+    "lat": 37.59250741384601,
+    "lng": 127.03430751712,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JCQK0FCHZ4P1GQ5Y8EGV.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JD178A5ZMV75GRXZQFPB.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JDA9WTW6DEZ9G6RBJ2GG.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JDJC1Q2V1MXGMAKY3SV7.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JDTBVNWBY4MMD7HKY29D.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5435744/01MAC7JE4WFTTFYVHPS9ZX6NH9.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5435744",
+    "verifiedInfo": "1일 전 · 채팅 1 · 관심 14 · 조회 191",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "5325830",
+    "title": "용산 후암동 옥탑층 원룸 (남자 전용)",
+    "region": "용산구 후암동",
+    "address": "서울특별시 용산구 후암로 28-1 (후암동)",
+    "station": "4호선 숙대입구역·1호선 남영역 도보권",
+    "lineGroup": "line14",
+    "areaGroup": "north",
+    "deposit": 500,
+    "rent": 38,
+    "mgmt": 2,
+    "total": 40,
+    "priceNote": "관리비 2만(수도 포함)",
+    "size": "전용 14.8m² (4.5평)",
+    "room": "원룸 · 4층 / 4층(옥탑 3가구)",
+    "roofVerified": false,
+    "roofText": "옥상 활용 여부 미기재",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (MK.one공인중개사사무소)",
+    "moveIn": "즉시 입주 가능(협의 가능)",
+    "notes": "남자 전용, 공용세탁기, 엘베 없음, 전입·확정 가능",
+    "lat": 37.54850939272501,
+    "lng": 126.9779961622,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WWW7V1BFF60GATT1R617.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WX5HH410MMZ81D7WKBJK.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WXDNK784F1TM034KTTM1.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WXPZXFBVEGY16JHG8FHM.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5325830/01M9M3WY1CK69B4X78D1Y70EKB.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5325830",
+    "verifiedInfo": "끌올 4일 전 · 채팅 9 · 관심 53 · 조회 1127",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "3634624",
+    "title": "낙성대역 5분 5평 옥탑 원룸",
+    "region": "관악구 봉천동",
+    "address": "서울특별시 관악구 낙성대역길 77 (봉천동)",
+    "station": "2호선 낙성대역 도보 5분 (사당역 1정거장)",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 500,
+    "rent": 30,
+    "mgmt": 10,
+    "total": 40,
+    "priceNote": "관리비 10만",
+    "size": "전용 16.5m² (5평)",
+    "room": "원룸 · 4층 / 4층",
+    "roofVerified": false,
+    "roofText": "옥상 활용 여부 미기재",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (하임공인중개사사무소)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "전입·확정 가능, 3617281과 동일 건물",
+    "lat": 37.47462940734075,
+    "lng": 126.96316241337861,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8J5CA3E349QCD43K1EY3.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8JDWTNP7MZWEJEA77A21.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8JNYKS78R8N5MRPWPVR5.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8JXZHY23V4E1Y1DVT9N8.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8K5Q5C2JGNHC64462C3S.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/3634624/01KSHR8KCS9VDKMEDDN0HEFNRJ.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/3634624",
+    "verifiedInfo": "끌올 8일 전 · 채팅 4 · 관심 14 · 조회 1396",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
+  },
+  {
+    "id": "pp_20336323",
+    "source": "peterpanz",
+    "title": "낭만 옥상 사용 가능 가성비 넘치는 ...더보기",
+    "region": "성동구 송정동",
+    "address": "서울특별시 성동구 송정동 66-176",
+    "station": "장한평역·군자역·성수역 인근",
+    "lineGroup": "other",
+    "areaGroup": "north",
+    "deposit": 500,
+    "rent": 40,
+    "mgmt": 0,
+    "total": 40,
+    "priceNote": "관리비 없음",
+    "size": "16.53㎡ (5평)",
+    "room": "원룸(오픈형) · 2층(옥탑)/2층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "2층(옥탑)/2층 · 기타시설: 테라스 · 낭만 옥상 사용 가능, 계단으로 올라가는 구조",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주",
+    "notes": "네이버확인 / 풀옵션 / 전입신고·확정일자 가능 / 개별난방, 벽걸이에어컨, 냉장고, 세탁기, 싱크대, 신발장, 가스레인지 / 사용승인일 1989.09.22",
+    "lat": 37.5490082,
+    "lng": 127.0651886,
+    "images": [
+      "https://img.peterpanz.com/photo/20250625/17751621/685b637b33b0f_origin.jpg",
+      "https://img.peterpanz.com/photo/20250625/17751621/685b637bce141_origin.jpg",
+      "https://img.peterpanz.com/photo/20250625/17751621/685b637c6b6aa_origin.jpg",
+      "https://img.peterpanz.com/photo/20250625/17751621/685b637d1d67e_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20336323",
+    "verifiedInfo": "업데이트 2026-12-18",
+    "trustLevel": "verified",
+    "trustBadge": "네이버확인·Z매물"
+  },
+  {
+    "id": "pp_20255404",
+    "source": "peterpanz",
+    "title": "\"허위ZERO\"[신대방역] 1인가구 여성취향저격🔥",
+    "region": "관악구 신림동",
+    "address": "서울특별시 관악구 신림동 498-20",
+    "station": "신대방역 인근",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "deposit": 500,
+    "rent": 40,
+    "mgmt": 0,
+    "total": 40,
+    "priceNote": "관리비 없음 (공과금 별도)",
+    "size": "22㎡ (6.65평)",
+    "room": "원룸(분리형) · 2층(옥탑)/2층 · 방 1/욕실 1",
+    "roofVerified": true,
+    "roofText": "2층(옥탑)/2층 · 최고층 2층 건물의 옥탑층",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개",
+    "moveIn": "즉시입주 (협의가능)",
+    "notes": "네이버확인 + Z매물(수수료 100% 할인) / 전입신고 가능 / 벽걸이에어컨, 냉장고, 세탁기, 싱크대, 전자레인지, 가스레인지 / 사용승인일 1997.06.20",
+    "lat": 37.4880309,
+    "lng": 126.9158649,
+    "images": [
+      "https://img.peterpanz.com/photo/20260621/19512966/6a378758817b3_origin.jpg",
+      "https://img.peterpanz.com/photo/20260621/19512966/6a378759463f8_origin.jpg",
+      "https://img.peterpanz.com/photo/20260621/19512966/6a378759dfabb_origin.jpg",
+      "https://img.peterpanz.com/photo/20260621/19512966/6a37875a94aff_origin.jpg"
+    ],
+    "url": "https://www.peterpanz.com/house/20255404",
+    "verifiedInfo": "업데이트 2026-12-22",
+    "trustLevel": "verified",
+    "trustBadge": "네이버확인·Z매물"
+  },
+  {
+    "id": "5293194",
+    "title": "옥탑 단독 사용 · 분리형 원룸",
+    "region": "금천구 독산동",
+    "address": "서울특별시 금천구 문성로3가길 7-1",
+    "station": "1호선 독산역·구로디지털단지 버스 권역",
+    "lineGroup": "line14",
+    "areaGroup": "west",
+    "deposit": 2000,
+    "rent": 39,
+    "mgmt": 1,
+    "total": 40,
+    "priceNote": "관리비 1만",
+    "size": "전용 19.83m² (6평)",
+    "room": "분리형 원룸 (방1·욕실1, 3층 고층)",
+    "roofVerified": true,
+    "roofText": "옥탑 단독 사용 명시",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "dealType": "중개 (주식회사더라온부동산중개법인)",
+    "moveIn": "즉시 입주",
+    "notes": "남동향, 주차 여부 확인 필요",
+    "lat": 37.47755470402601,
+    "lng": 126.90777634731,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXG10GCXA42CX9E35QYXD.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXG9FSC3ACRN5HHAW1EVT.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXGJ2G0CP88E5WMG17VN0.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXGTMYV2MEXR8SMEBZKY7.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXH00ERQYQF7NMRZ2PD27.png?q=95&s=1440x1440&t=inside&service=realty",
+      "https://img.kr.gcp-karroter.net/realty/article/5293194/01M9CNXH72QTZWZC1HM1MN1MM1.png?q=95&s=1440x1440&t=inside&service=realty"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5293194",
+    "verifiedInfo": "14일 전 · 채팅 0 · 관심 3 · 조회 95",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   },
   {
     "id": "5397393",
@@ -2784,7 +3533,7 @@
     "pet": true,
     "parking": false,
     "violation": false,
-    "dealType": "중개",
+    "dealType": "중개 (주식회사 부동산중개법인보담 관악지점)",
     "moveIn": "즉시 입주 가능",
     "notes": "8평 분리형, 반려동물 가능, 사당 인근",
     "lat": 37.47756096699,
@@ -2796,11 +3545,15 @@
       "https://img.kr.gcp-karroter.net/realty/article/5397393/01MA3CB4S8YTWPHQRQT9F9P4DV.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5397393/01MA3CB51SR6T696FZHF2STBR4.png?q=95&s=1440x1440&t=inside&service=realty",
       "https://img.kr.gcp-karroter.net/realty/article/5397393/01MA3CB58FP5DXF0EJH6ENG9FG.png?q=95&s=1440x1440&t=inside&service=realty"
-    ]
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5397393",
+    "verifiedInfo": "끌올 3일 전 · 채팅 0 · 관심 2 · 조회 92",
+    "trustLevel": "verified",
+    "trustBadge": "최신 실매물"
   }
 ];
 
-    // Haversine distance in km
     function calcDistKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -2815,10 +3568,9 @@
       item.distKm = calcDistKm(ANCHOR.lat, ANCHOR.lng, item.lat, item.lng);
     });
 
-    // Map init
     const map = L.map("map", { zoomControl: true }).setView([37.482, 126.96], 12);
 
-    const voyagerLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19
     }).addTo(map);
@@ -2828,7 +3580,6 @@
       maxZoom: 19
     });
 
-    // Anchor marker & radius rings
     const anchorIcon = L.divIcon({
       className: "",
       html: `<div class="anchor-marker">★ 동작대로 11나길 8</div>`,
@@ -2839,10 +3590,9 @@
       .addTo(map)
       .bindTooltip("기준 위치: 서울 동작구 동작대로 11나길 8 (사당동 429-43)", { direction: "top" });
 
-    L.circle([ANCHOR.lat, ANCHOR.lng], { radius: 2000, color: "#2563eb", weight: 1, dashArray: "4 6", fillOpacity: 0.03 }).addTo(map);
-    L.circle([ANCHOR.lat, ANCHOR.lng], { radius: 5000, color: "#2563eb", weight: 1, dashArray: "4 6", fillOpacity: 0.015 }).addTo(map);
+    L.circle([ANCHOR.lat, ANCHOR.lng], { radius: 2000, color: "#1e1b4b", weight: 1, dashArray: "4 6", fillOpacity: 0.03 }).addTo(map);
+    L.circle([ANCHOR.lat, ANCHOR.lng], { radius: 5000, color: "#1e1b4b", weight: 1, dashArray: "4 6", fillOpacity: 0.015 }).addTo(map);
 
-    // State
     let currentFilter = "all";
     let currentSort = "total";
     let selectedId = null;
@@ -2851,17 +3601,22 @@
 
     function getFilteredSorted() {
       let arr = LISTINGS.filter(item => {
+        if (currentFilter === "direct") return item.trustLevel === "direct";
+        if (currentFilter === "highTrust") return item.trustLevel === "direct" || item.trustLevel === "owner_verified";
         if (currentFilter === "roof") return item.roofVerified;
         if (currentFilter === "under35") return item.total <= 35;
         if (currentFilter === "lowDeposit") return item.deposit <= 500;
         if (currentFilter === "sadang") return item.areaGroup === "sadang";
         if (currentFilter === "line14") return item.lineGroup === "line14";
-        if (currentFilter === "pet") return item.pet;
+        if (currentFilter === "daangn") return item.source === "daangn";
+        if (currentFilter === "peterpanz") return item.source === "peterpanz";
+        if (currentFilter === "naver") return item.source === "naver";
         return true;
       });
       arr.sort((a, b) => {
-        if (currentSort === "total") return a.total - b.total || a.deposit - b.deposit;
-        if (currentSort === "deposit") return a.deposit - b.deposit || a.total - b.total;
+        if (currentSort === "trust") return (TRUST_RANK[b.trustLevel] - TRUST_RANK[a.trustLevel]) || (a.total - b.total);
+        if (currentSort === "total") return (a.total - b.total) || (TRUST_RANK[b.trustLevel] - TRUST_RANK[a.trustLevel]) || (a.deposit - b.deposit);
+        if (currentSort === "deposit") return (a.deposit - b.deposit) || (a.total - b.total);
         if (currentSort === "distance") return a.distKm - b.distKm;
         return 0;
       });
@@ -2877,47 +3632,51 @@
       const items = getFilteredSorted();
       document.getElementById("countText").textContent = `표시 중 ${items.length}개 매물`;
 
-      // Clear markers
       markerMap.forEach(m => map.removeLayer(m));
       markerMap.clear();
 
-      // Render list & markers
       const listEl = document.getElementById("list");
       listEl.innerHTML = "";
 
       items.forEach(item => {
-        // Marker
         const isSel = item.id === selectedId;
         const icon = L.divIcon({
           className: "",
-          html: `<div class="price-marker ${item.roofVerified ? "" : "unverified"} ${isSel ? "selected" : ""}">${item.total}만</div>`,
+          html: `<div class="price-marker m-${item.trustLevel} ${isSel ? "selected" : ""}">${item.total}만</div>`,
           iconSize: [54, 28],
           iconAnchor: [27, 14]
         });
         const marker = L.marker([item.lat, item.lng], {
           icon,
-          zIndexOffset: isSel ? 1500 : (item.roofVerified ? 500 : 100)
+          zIndexOffset: isSel ? 1500 : (TRUST_RANK[item.trustLevel] * 200)
         }).addTo(map);
-        marker.on("click", () => selectListing(item.id, false));
+        marker.on("click", e => {
+          L.DomEvent.stopPropagation(e);
+          selectListing(item.id, false);
+        });
         markerMap.set(item.id, marker);
 
-        // Card
+        const trustTagClass = item.trustLevel === "direct" ? "direct" : (item.trustLevel === "owner_verified" ? "owner" : (item.trustLevel === "verified" ? "verified" : ""));
+        const thumbHtml = item.images && item.images.length
+          ? `<img class="card-thumb" src="${item.images[0]}" alt="${item.region}" loading="lazy" referrerpolicy="no-referrer" />`
+          : `<div class="card-thumb">사진 없음</div>`;
+
         const card = document.createElement("div");
         card.className = `card ${isSel ? "active" : ""}`;
         card.dataset.id = item.id;
         card.innerHTML = `
-          <img class="card-thumb" src="${item.images[0] || ""}" alt="${item.region}" loading="lazy" referrerpolicy="no-referrer" />
+          ${thumbHtml}
           <div class="card-body">
             <div class="card-top">
               <div class="card-price">${formatMoney(item.deposit)}/${item.rent}${item.mgmt ? `+${item.mgmt}` : ""}</div>
-              <div class="card-total ${item.roofVerified ? "" : "unverified"}">월 ${item.total}만</div>
+              <div class="card-total bg-${item.trustLevel}">월 ${item.total}만</div>
             </div>
             <div class="card-sub"><b>${item.region}</b> · ${item.station}</div>
             <div class="card-sub">${item.size} · 기준점 ${item.distKm.toFixed(1)}km</div>
             <div class="card-tags">
-              ${item.roofVerified ? `<span class="tag roof">옥상 활용</span>` : `<span class="tag">옥상 미기재</span>`}
-              ${item.pet ? `<span class="tag pet">반려동물</span>` : ""}
-              ${item.parking ? `<span class="tag">주차</span>` : ""}
+              <span class="tag src-${item.source}">${SOURCE_LABEL[item.source]}</span>
+              <span class="tag ${trustTagClass}">${item.trustBadge}</span>
+              ${item.roofVerified ? `<span class="tag roof">옥상 활용</span>` : ""}
               ${item.violation ? `<span class="tag warn">위반건축물</span>` : ""}
             </div>
           </div>
@@ -2939,12 +3698,15 @@
         map.flyTo([item.lat, item.lng], Math.max(map.getZoom(), 14), { duration: 0.6 });
       }
 
-      // Scroll card into view
       const activeCard = document.querySelector(`.card[data-id="${id}"]`);
       if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-      // Populate detail panel
       document.getElementById("detailTitle").textContent = item.title;
+
+      const trustBox = document.getElementById("detailTrust");
+      trustBox.className = `trust-box trust-${item.trustLevel}`;
+      trustBox.innerHTML = `[${SOURCE_LABEL[item.source]}] <b>${item.trustBadge}</b><br/><span style="font-weight:500;font-size:12px;">${item.verifiedInfo || ""}</span>`;
+
       document.getElementById("detailPrice").textContent =
         `보증금 ${formatMoney(item.deposit)} / 월세 ${item.rent}만${item.mgmt ? ` + 관리비 ${item.mgmt}만` : " (관리비 없음)"}`;
       document.getElementById("detailTotal").textContent = `월 합계 ${item.total}만 원`;
@@ -2963,7 +3725,10 @@
         <div class="info-label">특이사항</div><div class="info-val">${item.notes}</div>
       `;
 
-      document.getElementById("btnDaangn").href = `https://realty.daangn.com/articles/${item.id}`;
+      const srcBtn = document.getElementById("btnSource");
+      srcBtn.href = item.url;
+      srcBtn.textContent = `${SOURCE_LABEL[item.source]} 원본 보기`;
+
       document.getElementById("btnNaver").href =
         `https://map.naver.com/p/directions/${item.lng},${item.lat},${encodeURIComponent(item.region)}/${ANCHOR.lng},${ANCHOR.lat},${encodeURIComponent("동작대로 11나길 8")}/-/transit`;
 
@@ -2974,15 +3739,27 @@
     function renderGallery(item) {
       const imgs = item.images || [];
       const mainImg = document.getElementById("galMainImg");
+      const noImg = document.getElementById("noImgMsg");
       const counter = document.getElementById("galCounter");
       const thumbs = document.getElementById("galThumbs");
+      const prevBtn = document.getElementById("galPrev");
+      const nextBtn = document.getElementById("galNext");
 
       if (imgs.length === 0) {
-        mainImg.src = "";
-        counter.textContent = "0 / 0";
+        mainImg.style.display = "none";
+        noImg.style.display = "block";
+        prevBtn.style.display = "none";
+        nextBtn.style.display = "none";
+        counter.style.display = "none";
         thumbs.innerHTML = "";
         return;
       }
+
+      mainImg.style.display = "block";
+      noImg.style.display = "none";
+      prevBtn.style.display = imgs.length > 1 ? "flex" : "none";
+      nextBtn.style.display = imgs.length > 1 ? "flex" : "none";
+      counter.style.display = "block";
 
       currentImgIdx = (currentImgIdx + imgs.length) % imgs.length;
       mainImg.src = imgs[currentImgIdx];
@@ -3002,18 +3779,24 @@
       });
     }
 
+    function closeDetailPanel() {
+      document.getElementById("detailPanel").classList.remove("open");
+      selectedId = null;
+      render();
+    }
+
     function openLightbox() {
       const item = LISTINGS.find(x => x.id === selectedId);
-      if (!item || !item.images.length) return;
+      if (!item || !item.images || !item.images.length) return;
       document.getElementById("lbImg").src = item.images[currentImgIdx];
       document.getElementById("lbCaption").textContent =
-        `${item.region} (${formatMoney(item.deposit)}/${item.rent}${item.mgmt ? `+${item.mgmt}` : ""}) — ${currentImgIdx + 1} / ${item.images.length}`;
+        `[${SOURCE_LABEL[item.source]}] ${item.region} (${formatMoney(item.deposit)}/${item.rent}${item.mgmt ? `+${item.mgmt}` : ""}) — ${currentImgIdx + 1} / ${item.images.length}`;
       document.getElementById("lightbox").classList.add("open");
     }
 
     function shiftPhoto(delta) {
       const item = LISTINGS.find(x => x.id === selectedId);
-      if (!item || !item.images.length) return;
+      if (!item || !item.images || !item.images.length) return;
       currentImgIdx = (currentImgIdx + delta + item.images.length) % item.images.length;
       renderGallery(item);
       if (document.getElementById("lightbox").classList.contains("open")) {
@@ -3021,7 +3804,6 @@
       }
     }
 
-    // Event bindings
     document.getElementById("filters").addEventListener("click", e => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
@@ -3036,11 +3818,6 @@
       render();
     });
 
-    function closeDetailPanel() {
-      document.getElementById("detailPanel").classList.remove("open");
-      selectedId = null;
-      render();
-    }
     document.getElementById("closeDetail").addEventListener("click", closeDetailPanel);
     map.on("click", () => {
       if (selectedId) closeDetailPanel();
@@ -3065,23 +3842,18 @@
       if (e.key === "Escape") {
         const lb = document.getElementById("lightbox");
         if (lb.classList.contains("open")) lb.classList.remove("open");
-        else {
-          document.getElementById("detailPanel").classList.remove("open");
-          selectedId = null;
-          render();
-        }
+        else closeDetailPanel();
       }
     });
 
-    // Tile switcher & view buttons
     document.getElementById("tileVoyager").addEventListener("click", () => {
       if (map.hasLayer(satelliteLayer)) map.removeLayer(satelliteLayer);
-      if (!map.hasLayer(voyagerLayer)) voyagerLayer.addTo(map);
+      if (!map.hasLayer(osmLayer)) osmLayer.addTo(map);
       document.getElementById("tileVoyager").classList.add("active");
       document.getElementById("tileSatellite").classList.remove("active");
     });
     document.getElementById("tileSatellite").addEventListener("click", () => {
-      if (map.hasLayer(voyagerLayer)) map.removeLayer(voyagerLayer);
+      if (map.hasLayer(osmLayer)) map.removeLayer(osmLayer);
       if (!map.hasLayer(satelliteLayer)) satelliteLayer.addTo(map);
       document.getElementById("tileSatellite").classList.add("active");
       document.getElementById("tileVoyager").classList.remove("active");
@@ -3095,7 +3867,6 @@
       map.flyTo([ANCHOR.lat, ANCHOR.lng], 13, { duration: 0.6 });
     });
 
-    // Initial render & fit
     render();
     const initBounds = L.latLngBounds(LISTINGS.map(x => [x.lat, x.lng]));
     initBounds.extend([ANCHOR.lat, ANCHOR.lng]);
