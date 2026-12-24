@@ -158,6 +158,8 @@
       line-height: 1.45;
     }
     .tag.src-dabang { background: #eff6ff; color: #1d4ed8; }
+    .tag.src-zigbang { background: #fef3c7; color: #b45309; }
+    .tag.yard { background: #dcfce7; color: #15803d; }
     .tag.terrace { background: #ccfbf1; color: #0f766e; }
     .tag.legal { background: #ecfdf5; color: #047857; }
     .tag.yr { background: #f1f5f9; color: #334155; }
@@ -710,24 +712,25 @@
         <div class="main-tabs" id="mainTabs">
           <button class="main-tab core-tab active" data-tab="core">★ 핵심 옥탑 (10)</button>
           <button class="main-tab" data-tab="all">전체 40↓ (75)</button>
-          <button class="main-tab terrace-tab" data-tab="terrace50">🌿 테라스 50+ (26)</button>
+          <button class="main-tab terrace-tab" data-tab="terrace50">🌿 테라스 50+ (47)</button>
           <button class="main-tab wide-tab" data-tab="wide50">📐 50만 광평수 (27)</button>
         </div>
         <div class="core-banner" id="coreBanner">
           집주인 직거래 · 네이버 집주인확인 · 플랫폼 교차검증 완료된 핵심 추천 10선입니다.
         </div>
-        <div class="terrace-banner" id="terraceBanner" style="display:none;">
-          극한 구옥 제외 · <b>월세 50~90만</b> 사당 생활권(동작·관악) 신축·준신축 <b>단독 테라스 / 복층 / 리모델링 옥탑</b> 실매물입니다. (당근·피터팬·다방 3사 교차검증)
-        </div>
+        <div class="terrace-banner" id="terraceBanner" style="display:none;">극한 구옥 제외 · <b>월세 50~90만</b> 네이버·당근·피터팬·다방 전 플랫폼 <b>허위매물 필터링</b>(직거래·집주인확인·합법 우선) <b>테라스·마당·신축옥탑</b> 실매물입니다.</div>
         <div class="filter-row" id="terraceFilters" style="display:none;">
-          <button class="chip active" data-tfilter="all">전체 (26)</button>
-          <button class="chip" data-tfilter="terrace">🌿 단독 테라스 (18)</button>
-          <button class="chip" data-tfilter="legal">✅ 합법·위반X (11)</button>
-          <button class="chip" data-tfilter="newbuild">✨ 신축급 2021~ (11)</button>
+          <button class="chip active" data-tfilter="all">전체 (47)</button>
+          <button class="chip" data-tfilter="verified_top">🟢 직거래·집주인확인 (23)</button>
+          <button class="chip" data-tfilter="terrace">🌿 단독 테라스 (31)</button>
+          <button class="chip" data-tfilter="yard">🏡 1층 마당 (2)</button>
+          <button class="chip" data-tfilter="legal">✅ 합법·위반X (23)</button>
+          <button class="chip" data-tfilter="newbuild">✨ 신축급 2021~ (19)</button>
           <button class="chip" data-tfilter="rent50_65">월세 50~65만</button>
           <button class="chip" data-tfilter="lowdep">보증금 2000↓</button>
-          <button class="chip" data-tfilter="dongjak">사당·상도 (동작)</button>
-          <button class="chip" data-tfilter="gwanak">봉천·신림 (관악)</button>
+          <button class="chip" data-tfilter="sadang_core">동작·관악</button>
+          <button class="chip" data-tfilter="west">영등포·구로·금천</button>
+          <button class="chip" data-tfilter="other_area">서초·용산·안양</button>
         </div>
         <div class="wide-banner" id="wideBanner" style="display:none;">
           예산 <b>월 50만 수준</b> · 반지하 제외 · 내부 사진 컨디션 검증 완료! <b>전용 9~15평대</b> 투룸·1.5룸·대형 원룸·옥탑 가성비 27선입니다. (네이버 집주인확인 8건 + 피터팬·당근·다방 4사 탐색, 허위매물 필터링)
@@ -829,7 +832,8 @@
       daangn: "당근부동산",
       peterpanz: "피터팬",
       naver: "네이버부동산",
-      dabang: "다방"
+      dabang: "다방",
+      zigbang: "직방"
     };
 
     const TRUST_RANK = {
@@ -3780,11 +3784,16 @@
       {
         "label": "피터팬 아정당 직접확인 (5000/80)",
         "url": "https://www.peterpanz.com/house/20283477"
+      },
+      {
+        "label": "네이버 확인매물 (5000/80)",
+        "url": "https://fin.land.naver.com/articles/2669548194"
       }
     ],
-    "verifiedInfo": "2023.02 신축 · 위반건축물 없음 · 엘리베이터 있음",
+    "verifiedInfo": "2023.02 신축 · 위반건축물 없음 · 엘리베이터 있음 · 네이버 확인매물 교차",
     "trustLevel": "owner_verified",
-    "trustBadge": "신축·합법 테라스"
+    "trustBadge": "신축·네이버교차",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_3027632",
@@ -3826,7 +3835,8 @@
     "url": "https://realty.daangn.com/articles/3027632",
     "verifiedInfo": "2021.11 준신축 · 위반건축물 없음 · 끌올 7일 전",
     "trustLevel": "verified",
-    "trustBadge": "준신축·합법"
+    "trustBadge": "준신축·합법",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_pp_20349600",
@@ -3869,7 +3879,8 @@
     "url": "https://www.peterpanz.com/house/20349600",
     "verifiedInfo": "2018.09 준신축 · 거주민 평점 4.5 · 우드데크 테라스",
     "trustLevel": "owner_verified",
-    "trustBadge": "가성비 테라스"
+    "trustBadge": "가성비 테라스",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5343539",
@@ -3895,7 +3906,7 @@
     "pet": false,
     "parking": true,
     "violation": false,
-    "violationStatus": "unknown",
+    "violationStatus": "legal",
     "dealType": "중개 (태양부동산공인중개사사무소)",
     "moveIn": "협의 가능",
     "notes": "주차 가능(총 3대), 엘리베이터 있는 신축급 복층 테라스",
@@ -3910,9 +3921,16 @@
     ],
     "source": "daangn",
     "url": "https://realty.daangn.com/articles/5343539",
-    "verifiedInfo": "2023.08 신축급 · 엘리베이터/주차O · 끌올 5일 전",
-    "trustLevel": "verified",
-    "trustBadge": "신축급 복층테라스"
+    "verifiedInfo": "2023.08 신축급 · 엘리베이터/주차O · 끌올 5일 전 · 네이버 집주인확인(위반X)",
+    "trustLevel": "owner_verified",
+    "trustBadge": "집주인확인·합법",
+    "crossLinks": [
+      {
+        "label": "네이버 집주인확인 (5000/65)",
+        "url": "https://fin.land.naver.com/articles/2669596229"
+      }
+    ],
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5228175",
@@ -3955,7 +3973,8 @@
     "url": "https://realty.daangn.com/articles/5228175",
     "verifiedInfo": "2022.04 신축급 · 테라스 2개 단독 · 끌올 4일 전",
     "trustLevel": "verified",
-    "trustBadge": "하이엔드 복층"
+    "trustBadge": "하이엔드 복층",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5143800",
@@ -4007,7 +4026,8 @@
     ],
     "verifiedInfo": "2026.04 신축 첫입주 · 3사 교차검증 · 위반X (융자 18억 확인필요)",
     "trustLevel": "owner_verified",
-    "trustBadge": "2026 신축·3사교차"
+    "trustBadge": "2026 신축·3사교차",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5330409",
@@ -4049,7 +4069,8 @@
     "url": "https://realty.daangn.com/articles/5330409",
     "verifiedInfo": "2025.07 신축 · 엘리베이터O · 등록 11일 전",
     "trustLevel": "verified",
-    "trustBadge": "2025 신축 옥탑"
+    "trustBadge": "2025 신축 옥탑",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5298783",
@@ -4097,7 +4118,8 @@
     ],
     "verifiedInfo": "2022.06 준신축 · 2사 교차검증 · 위반건축물 없음",
     "trustLevel": "owner_verified",
-    "trustBadge": "50만대 베스트"
+    "trustBadge": "50만대 베스트",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5384937",
@@ -4145,7 +4167,8 @@
     ],
     "verifiedInfo": "2018.11 준신축 · 2사 교차검증 · 위반건축물 없음",
     "trustLevel": "owner_verified",
-    "trustBadge": "50만대 합법·교차"
+    "trustBadge": "50만대 합법·교차",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5445981",
@@ -4187,7 +4210,8 @@
     "url": "https://realty.daangn.com/articles/5445981",
     "verifiedInfo": "2019.01 준신축 · 11평 높은 복층 · 등록 1일 전",
     "trustLevel": "verified",
-    "trustBadge": "11평 복층테라스"
+    "trustBadge": "11평 복층테라스",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5444505",
@@ -4229,7 +4253,8 @@
     "url": "https://realty.daangn.com/articles/5444505",
     "verifiedInfo": "2021.01 준신축 · 고양이O · 등록 1일 전",
     "trustLevel": "verified",
-    "trustBadge": "복층·고양이O"
+    "trustBadge": "복층·고양이O",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_pp_20134340",
@@ -4271,7 +4296,8 @@
     "url": "https://www.peterpanz.com/house/20134340",
     "verifiedInfo": "2022.09 신축 · 1층 개인테라스 · 위반건축물 없음",
     "trustLevel": "owner_verified",
-    "trustBadge": "1층 신축 테라스"
+    "trustBadge": "1층 신축 테라스",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_pp_20281086",
@@ -4313,7 +4339,8 @@
     "url": "https://www.peterpanz.com/house/20281086",
     "verifiedInfo": "2018.02 준신축 · 12평 방2 · 위반건축물 없음",
     "trustLevel": "verified",
-    "trustBadge": "12평 합법 투룸옥탑"
+    "trustBadge": "12평 합법 투룸옥탑",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5450558",
@@ -4355,7 +4382,8 @@
     "url": "https://realty.daangn.com/articles/5450558",
     "verifiedInfo": "2018.01 준신축 · 9평 단독층 테라스 · 등록 1일 전",
     "trustLevel": "verified",
-    "trustBadge": "9평 단독층 테라스"
+    "trustBadge": "9평 단독층 테라스",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_pp_20263889",
@@ -4403,7 +4431,8 @@
     ],
     "verifiedInfo": "2017.09 준신축 · 신림역 5분 · 피터팬·다방 교차",
     "trustLevel": "verified",
-    "trustBadge": "초역세권 테라스"
+    "trustBadge": "초역세권 테라스",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_pp_20274226",
@@ -4445,7 +4474,8 @@
     "url": "https://www.peterpanz.com/house/20274226",
     "verifiedInfo": "평지 위치 · 위반건축물 없음 · 개별 테라스",
     "trustLevel": "verified",
-    "trustBadge": "평지·합법 테라스"
+    "trustBadge": "평지·합법 테라스",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_pp_20233887",
@@ -4487,7 +4517,8 @@
     "url": "https://www.peterpanz.com/house/20233887",
     "verifiedInfo": "평지 올수리 · 건물평점 4.0 · 위반건축물 없음",
     "trustLevel": "verified",
-    "trustBadge": "소액보증금·합법"
+    "trustBadge": "소액보증금·합법",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5318113",
@@ -4535,7 +4566,8 @@
     ],
     "verifiedInfo": "2019.03 준신축 · 당근 세입자 직거래 확인매물 (위반건축물 표기)",
     "trustLevel": "direct",
-    "trustBadge": "세입자 직거래"
+    "trustBadge": "세입자 직거래",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5282784",
@@ -4577,7 +4609,8 @@
     "url": "https://realty.daangn.com/articles/5282784",
     "verifiedInfo": "2021.07 준신축 · 끌올 2일 전 · 위반건축물 표기",
     "trustLevel": "caution",
-    "trustBadge": "준신축·위반표기"
+    "trustBadge": "준신축·위반표기",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5285187",
@@ -4619,7 +4652,8 @@
     "url": "https://realty.daangn.com/articles/5285187",
     "verifiedInfo": "2015.07 · 상도역 3분 · 위반건축물 표기",
     "trustLevel": "caution",
-    "trustBadge": "초역세권·위반표기"
+    "trustBadge": "초역세권·위반표기",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_dg_5104174",
@@ -4661,7 +4695,8 @@
     "url": "https://realty.daangn.com/articles/5104174",
     "verifiedInfo": "2019.06 준신축 · 8평·주차O · 위반건축물 표기",
     "trustLevel": "caution",
-    "trustBadge": "8평·위반표기"
+    "trustBadge": "8평·위반표기",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_db_6b1b8377",
@@ -4703,7 +4738,8 @@
     "url": "https://www.dabangapp.com/map/house?detail_type=room&detail_id=6b1b83770ad52821d5ccc528",
     "verifiedInfo": "2014.03 · 다방 실매물 · 월 합계 57만 테라스",
     "trustLevel": "owner_verified",
-    "trustBadge": "50만대 초가성비"
+    "trustBadge": "50만대 초가성비",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_db_6b1bc57d",
@@ -4743,9 +4779,16 @@
     ],
     "source": "dabang",
     "url": "https://www.dabangapp.com/map/onetwo?detail_type=room&detail_id=6b1bc57d0a48b6308c295965",
-    "verifiedInfo": "2022.03 신축 · 엘리베이터O · 위반건축물 없음",
+    "verifiedInfo": "2022.03 신축 · 엘리베이터O · 위반건축물 없음 · 네이버 집주인확인 교차",
     "trustLevel": "owner_verified",
-    "trustBadge": "신축 투룸 테라스"
+    "trustBadge": "집주인확인·신축투룸",
+    "crossLinks": [
+      {
+        "label": "네이버 집주인확인 (5000/90)",
+        "url": "https://fin.land.naver.com/articles/2669191195"
+      }
+    ],
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_db_6b14cdcf",
@@ -4785,9 +4828,16 @@
     ],
     "source": "dabang",
     "url": "https://www.dabangapp.com/map/onetwo?detail_type=room&detail_id=6b14cdcf75eb984ff621964d",
-    "verifiedInfo": "올화이트 풀리모델링 · 2층 최상층 · 위반표기 없음",
-    "trustLevel": "verified",
-    "trustBadge": "올리모델링 2층"
+    "verifiedInfo": "올화이트 풀리모델링 · 2층 최상층 · 위반표기 없음 · 네이버 집주인확인 교차",
+    "trustLevel": "owner_verified",
+    "trustBadge": "집주인확인·올수리",
+    "crossLinks": [
+      {
+        "label": "네이버 집주인확인 (3000/65)",
+        "url": "https://fin.land.naver.com/articles/2665452456"
+      }
+    ],
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_db_6b078f45",
@@ -4829,7 +4879,8 @@
     "url": "https://www.dabangapp.com/map/onetwo?detail_type=room&detail_id=6b078f451d701f25c757267f",
     "verifiedInfo": "10평 리모델링 · 단독테라스 · 보증금 500",
     "trustLevel": "verified",
-    "trustBadge": "10평 단독테라스"
+    "trustBadge": "10평 단독테라스",
+    "areaBucket": "sadang_core"
   },
   {
     "id": "t_db_6afd06ec",
@@ -4871,7 +4922,884 @@
     "url": "https://www.dabangapp.com/map/house?detail_type=room&detail_id=6afd06ec8a9d3e153a787e88",
     "verifiedInfo": "낙성대역 2분 1층 · 올리모델링 · 위반건축물 없음",
     "trustLevel": "owner_verified",
-    "trustBadge": "초역세권 1층·합법"
+    "trustBadge": "초역세권 1층·합법",
+    "areaBucket": "sadang_core"
+  },
+  {
+    "id": "t_nv_2669507586",
+    "category": "terrace50",
+    "title": "신길동 개인 테라스 · 무융자 깔끔 풀옵션 원룸 (월합계 53.5만)",
+    "region": "영등포구 신길동",
+    "address": "서울특별시 영등포구 가마산로65길 19-5 (신길동 304-3)",
+    "station": "1호선 영등포역 도보 15분 / 도림사거리역(예정) 400m",
+    "lineGroup": "line14",
+    "areaGroup": "other",
+    "gu": "yeongdeungpo",
+    "areaBucket": "west",
+    "deposit": 700,
+    "rent": 50,
+    "mgmt": 4,
+    "total": 54,
+    "priceNote": "보증금 700만 / 월세 50만 / 관리비 3.5만 (무융자)",
+    "size": "전용 16.29㎡ (5평)",
+    "room": "오픈형 원룸 · 4층/5층",
+    "buildYear": "2016.02",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "다세대 4층 개인 테라스 보유 · 융자 없음 · 위반건축물 없음 · 네이버 집주인 확인매물",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "중개 (태양부동산 · 네이버 집주인확인)",
+    "moveIn": "협의 가능",
+    "notes": "무융자 + 합법 + 보증금 700/월 합계 53.5만 초가성비 개인테라스",
+    "lat": 37.507193,
+    "lng": 126.9064264,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261223_228/1797987892529YVY4f_JPEG/2669507586_20261223100450748992.jpg?type=m562",
+      "https://landthumb-phinf.pstatic.net/20261223_4/17979878925297TPFd_JPEG/2669507586_20261223100450748999.jpg?type=m562"
+    ],
+    "source": "naver",
+    "url": "https://fin.land.naver.com/articles/2669507586",
+    "verifiedInfo": "네이버 집주인 확인매물 2026.12.21 · 무융자 · 위반X",
+    "trustLevel": "owner_verified",
+    "trustBadge": "집주인확인·무융자"
+  },
+  {
+    "id": "t_nv_2668727189",
+    "category": "terrace50",
+    "title": "노량진동 2022 준신축 테라스 분리형 원룸 (집주인확인)",
+    "region": "동작구 노량진동",
+    "address": "서울특별시 동작구 노량진동 219-60",
+    "station": "1·9호선 노량진역 도보 12분 / 7호선 상도역 도보 15분",
+    "lineGroup": "line14",
+    "areaGroup": "sadang",
+    "gu": "dongjak",
+    "areaBucket": "sadang_core",
+    "deposit": 5000,
+    "rent": 55,
+    "mgmt": 10,
+    "total": 65,
+    "priceNote": "보증금 5,000만 / 월세 55만 / 관리비 10만",
+    "size": "전용 21㎡ (6.4평)",
+    "room": "분리형 원룸 · 3층/5층 · 엘리베이터O",
+    "buildYear": "2022.06",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "2022년 준신축 합법 주방 분리형 + 테라스 · 엘리베이터·CCTV·주차 4대 · 네이버 집주인확인",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "중개 (라움공인 · 네이버 집주인확인)",
+    "moveIn": "협의 가능",
+    "notes": "동작구 2022 신축급 + 위반건축물 없음 + 집주인확인",
+    "lat": 37.5110101,
+    "lng": 126.9414634,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261217_145/1797485881834DMEJ6_JPEG/2668727189_20261217143759218416.jpg?type=m562",
+      "https://landthumb-phinf.pstatic.net/20261217_109/1797485881823bDBer_JPEG/2668727189_20261217143759218430.jpg?type=m562"
+    ],
+    "source": "naver",
+    "url": "https://fin.land.naver.com/articles/2668727189",
+    "verifiedInfo": "네이버 집주인 확인매물 2026.12.17 · 위반X · 엘베O",
+    "trustLevel": "owner_verified",
+    "trustBadge": "집주인확인·신축"
+  },
+  {
+    "id": "t_nv_2665709871",
+    "category": "terrace50",
+    "title": "가리봉동 2025.12 신축 양테라스 분리형 원룸 (집주인확인)",
+    "region": "구로구 가리봉동",
+    "address": "서울특별시 구로구 가리봉동 136-63",
+    "station": "1·7호선 가산디지털단지역 · 7호선 남구로역 도보 8~10분",
+    "lineGroup": "line14",
+    "areaGroup": "other",
+    "gu": "guro",
+    "areaBucket": "west",
+    "deposit": 3000,
+    "rent": 68,
+    "mgmt": 9,
+    "total": 77,
+    "priceNote": "보증금 3,000만 / 월세 68만 / 관리비 9만",
+    "size": "전용 22.48㎡ (6.8평)",
+    "room": "분리형 원룸 · 4층/5층 · 엘리베이터O",
+    "buildYear": "2025.12",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "2025년 12월 신축 양테라스 · 층간소음 차음재·전동빨래건조대·엘리베이터·주차O · 위반건축물 없음",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "중개 (The봄날공인 · 네이버 집주인확인)",
+    "moveIn": "즉시 입주 가능",
+    "notes": "2025년 말 신축 + 양테라스 + 집주인확인 + 위반X",
+    "lat": 37.4838745,
+    "lng": 126.8889756,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261203_219/1796268306307zmbbr_JPEG/2665709871_20261203122501923744.jpg?type=m562",
+      "https://landthumb-phinf.pstatic.net/20261203_15/179626830631078Ofq_JPEG/2665709871_20261203122501923753.jpg?type=m562"
+    ],
+    "source": "naver",
+    "url": "https://fin.land.naver.com/articles/2665709871",
+    "verifiedInfo": "네이버 집주인 확인매물 2026.12.03 · 2025 신축 · 위반X",
+    "trustLevel": "owner_verified",
+    "trustBadge": "집주인확인·양테라스"
+  },
+  {
+    "id": "t_nv_2668948003",
+    "category": "terrace50",
+    "title": "봉천동 낙성대역 2025.07 신축 테라스 풀옵션 원룸 (엘베·주차O)",
+    "region": "관악구 봉천동",
+    "address": "서울특별시 관악구 봉천동 1624-39",
+    "station": "2호선 낙성대역 도보 12분 / 서울대입구역 도보 13분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "gu": "gwanak",
+    "areaBucket": "sadang_core",
+    "deposit": 5000,
+    "rent": 70,
+    "mgmt": 10,
+    "total": 80,
+    "priceNote": "보증금 5,000만 / 월세 70만 / 관리비 10만",
+    "size": "전용 19.8㎡ (6평)",
+    "room": "원룸 · 고층/5층 · 엘리베이터O",
+    "buildYear": "2025.07",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "2025년 7월 신축 고층부 테라스 보유 풀옵션 원룸 · 엘리베이터·주차 2대 · 위반건축물 없음",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "중개 (한결공인 · 네이버 확인매물)",
+    "moveIn": "협의 가능",
+    "notes": "2025년 신축 합법 테라스 원룸",
+    "lat": 37.4792,
+    "lng": 126.9565,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261218_114/1797567636029BvRVH_JPEG/2668948003_20261218132034987437.jpg?type=m562",
+      "https://landthumb-phinf.pstatic.net/20261218_68/1797567636029OihMl_JPEG/2668948003_20261218132034987448.jpg?type=m562"
+    ],
+    "source": "naver",
+    "url": "https://fin.land.naver.com/articles/2668948003",
+    "verifiedInfo": "네이버 확인매물 2026.12.18 · 2025 신축 · 위반X",
+    "trustLevel": "verified",
+    "trustBadge": "2025 신축·합법"
+  },
+  {
+    "id": "t_nv_2669675169",
+    "category": "terrace50",
+    "title": "도림동 신도림역 도보권 2021 준신축 10평 분리형 테라스",
+    "region": "영등포구 도림동",
+    "address": "서울특별시 영등포구 도림동 232-12",
+    "station": "1·2호선 신도림역 도보 13분 (820m)",
+    "lineGroup": "line14",
+    "areaGroup": "other",
+    "gu": "yeongdeungpo",
+    "areaBucket": "west",
+    "deposit": 2000,
+    "rent": 85,
+    "mgmt": 10,
+    "total": 95,
+    "priceNote": "보증금 2,000만 / 월세 85만 / 관리비 10만",
+    "size": "전용 33.05㎡ (10평)",
+    "room": "분리형 원룸 · 고층/5층 · 엘리베이터O",
+    "buildYear": "2021.11",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "2021년 준신축 10평 넓은 분리형 원룸 + 테라스 · 엘리베이터·주차 가능(별도 8만)",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "violationStatus": "unknown",
+    "dealType": "중개 (두리공인 · 네이버 확인매물)",
+    "moveIn": "협의 가능",
+    "notes": "신도림역 1·2호선 더블역세권 10평 넓은 테라스",
+    "lat": 37.5082619,
+    "lng": 126.8993866,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261222_94/17979135724709hfAS_JPEG/2669675169_20261222132605999169.jpg?type=m562",
+      "https://landthumb-phinf.pstatic.net/20261222_119/1797913572471qseM6_JPEG/2669675169_20261222132605999179.jpg?type=m562"
+    ],
+    "source": "naver",
+    "url": "https://fin.land.naver.com/articles/2669675169",
+    "verifiedInfo": "네이버 확인매물 2026.12.22 · 10평 분리형",
+    "trustLevel": "verified",
+    "trustBadge": "10평 준신축 테라스"
+  },
+  {
+    "id": "t_nv_2669681191",
+    "category": "terrace50",
+    "title": "양재동 깨끗하고 넓은 테라스 풀옵션 원룸 (현장확인)",
+    "region": "서초구 양재동",
+    "address": "서울특별시 서초구 언남12길 41 (양재동 293-8)",
+    "station": "신분당선 양재시민의숲역 도보 14분",
+    "lineGroup": "other",
+    "areaGroup": "other",
+    "gu": "seocho",
+    "areaBucket": "other_area",
+    "deposit": 1000,
+    "rent": 80,
+    "mgmt": 5,
+    "total": 85,
+    "priceNote": "보증금 1,000만 / 월세 80만 / 관리비 5만",
+    "size": "전용 22.44㎡ (6.8평)",
+    "room": "원룸 · 고층/5층 · 엘리베이터O",
+    "buildYear": "2012.10",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "서초구 양재동 공동주택 고층부 넓고 깨끗한 테라스 · 엘리베이터·주차 가능(4만) · 위반건축물 없음",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "중개 (신일공인 · 네이버 현장확인)",
+    "moveIn": "협의 가능",
+    "notes": "서초구 합법 테라스 + 보증금 1,000만 + 현장확인",
+    "lat": 37.4735165,
+    "lng": 127.0457053,
+    "images": [
+      "https://landthumb-phinf.pstatic.net/20261223_53/179802156129450gu2_JPEG/XtWe5px7oS_03.jpg?type=m562",
+      "https://landthumb-phinf.pstatic.net/20261223_258/1798020895014Dn6Xl_JPEG/792620a1316c67db4869dc761ccf248e.JPG?type=m562"
+    ],
+    "source": "naver",
+    "url": "https://fin.land.naver.com/articles/2669681191",
+    "verifiedInfo": "네이버 현장 확인매물 2026.12.23 · 위반X · 엘베O",
+    "trustLevel": "owner_verified",
+    "trustBadge": "현장확인·서초테라스"
+  },
+  {
+    "id": "t_dg_5235242",
+    "category": "terrace50",
+    "title": "대림동 신축 세입자 직거래 넓은 테라스 원룸",
+    "region": "영등포구 대림동",
+    "address": "서울특별시 영등포구 도림천로21길 23-1 (대림동)",
+    "station": "2호선 구로디지털단지역 도보 14분 / 대림역 도보 15분",
+    "lineGroup": "other",
+    "areaGroup": "other",
+    "gu": "yeongdeungpo",
+    "areaBucket": "west",
+    "deposit": 2000,
+    "rent": 60,
+    "mgmt": 5,
+    "total": 65,
+    "priceNote": "보증금 2,000만 / 월세 60만 / 관리비 5만",
+    "size": "원룸 (면적 확인 필요)",
+    "room": "오픈형 원룸 · 5층(실질 4층)",
+    "buildYear": "2023",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "신축 옥탑 세대 · 바로 윗층 넓은 테라스 이용 가능 · 주차 가능(8만) · 세입자 직거래 확인매물",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "violationStatus": "unknown",
+    "dealType": "직거래 (세입자 · 당근 확인매물)",
+    "moveIn": "협의 가능",
+    "notes": "당근 세입자 직거래 확인매물, 신축 + 넓은 테라스",
+    "lat": 37.4871516,
+    "lng": 126.9021832,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5235242/01MAB3Y3D0797J5F12QGCPZSDF.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5235242/01MAB3Y3M2TNRAYAH5REQP8ZA7.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5235242/01MAB3Y3TH72K6K6TGQPGJACZZ.png?q=95&s=1000x1000&service=realty&t=inside&f=webp"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5235242",
+    "verifiedInfo": "당근 세입자 직거래 확인매물 · 신축",
+    "trustLevel": "direct",
+    "trustBadge": "세입자 직거래"
+  },
+  {
+    "id": "t_dg_5434890",
+    "category": "terrace50",
+    "title": "개봉역 4분 13.6평 투룸 넓은테라스 단독사용 (반려동물O·집주인확인)",
+    "region": "구로구 개봉동",
+    "address": "서울특별시 구로구 개봉로20길 109-3 (개봉동)",
+    "station": "1호선 개봉역 도보 4분",
+    "lineGroup": "line14",
+    "areaGroup": "other",
+    "gu": "guro",
+    "areaBucket": "west",
+    "deposit": 3000,
+    "rent": 90,
+    "mgmt": 8,
+    "total": 98,
+    "priceNote": "보증금 3,000만 / 월세 90만 / 관리비 8만",
+    "size": "전용 45㎡ (13.6평)",
+    "room": "투룸(방2/욕1) · 옥탑",
+    "buildYear": "1993",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "개봉역 4분 초역세권 13.6평 투룸 + 넓은 테라스 단독 사용 + 반려동물 가능 + 전입신고 가능 (위반건축물 표기)",
+    "pet": true,
+    "parking": false,
+    "violation": true,
+    "violationStatus": "violation",
+    "dealType": "중개 (당근 집주인 확인매물)",
+    "moveIn": "협의 가능",
+    "notes": "당근 집주인 확인매물, 반려동물 가능, 13.6평 투룸+단독테라스 (위반건축물 표기 주의)",
+    "lat": 37.4932557,
+    "lng": 126.8594159,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5434890/01MAC1TT4FWRKESYTWKN838CC6.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5434890/01MAC1TTCSDQ887B6GW5461X5G.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5434890/01MAC1TTGBHFGYX0AVP2CEXJD7.png?q=95&s=1000x1000&service=realty&t=inside&f=webp"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5434890",
+    "verifiedInfo": "당근 집주인 확인매물 · 반려동물O (위반건축물 표기)",
+    "trustLevel": "owner_verified",
+    "trustBadge": "집주인확인·13평투룸"
+  },
+  {
+    "id": "t_dg_5171723",
+    "category": "terrace50",
+    "title": "안양동 17평 방2·화2 올수리 단독주택 + 마당 단독사용 (월 63만)",
+    "region": "안양시 만안구 안양동",
+    "address": "경기도 안양시 만안구 안양로323번길 32 (안양동)",
+    "station": "1호선 안양역 생활권",
+    "lineGroup": "line14",
+    "areaGroup": "other",
+    "gu": "anyang",
+    "areaBucket": "other_area",
+    "deposit": 1000,
+    "rent": 60,
+    "mgmt": 3,
+    "total": 63,
+    "priceNote": "보증금 1,000만 / 월세 60만 / 관리비 3만",
+    "size": "연면적 56.2㎡ (17평)",
+    "room": "단독주택 투룸(방2/욕2) · 올수리",
+    "buildYear": "1984",
+    "outdoorType": "마당",
+    "roofVerified": true,
+    "roofText": "17평 방2·화2 올수리 남향 단독주택 + 마당(야외공간) 단독 사용(도어락 설치) · 월 합계 63만!",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "unknown",
+    "dealType": "중개 (당근부동산)",
+    "moveIn": "협의 가능",
+    "notes": "희귀한 17평 방2·화2 올수리 마당 단독사용 매물",
+    "lat": 37.3997821,
+    "lng": 126.9183132,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5171723/01M9YNW8KHYM55AXH9G8YBSWEJ.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5171723/01M9YNW8T03SZM9QTKZEQWSGZQ.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5171723/01M9YNW8ZS68S9BV44TG9BRWGK.png?q=95&s=1000x1000&service=realty&t=inside&f=webp"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5171723",
+    "verifiedInfo": "17평 올수리 단독주택 · 마당 단독사용",
+    "trustLevel": "verified",
+    "trustBadge": "17평 마당 단독"
+  },
+  {
+    "id": "t_dg_5282914",
+    "category": "terrace50",
+    "title": "대림동 2018 준신축 10평 + 다용도실·창고·테라스 (반려동물 협의)",
+    "region": "영등포구 대림동",
+    "address": "서울특별시 영등포구 도림로58길 3 (대림동)",
+    "station": "2·7호선 대림역 도보 13분 / 7호선 신풍역 도보 14분",
+    "lineGroup": "other",
+    "areaGroup": "other",
+    "gu": "yeongdeungpo",
+    "areaBucket": "west",
+    "deposit": 1000,
+    "rent": 70,
+    "mgmt": 7,
+    "total": 77,
+    "priceNote": "보증금 1,000만 / 월세 70만 / 관리비 7만",
+    "size": "전용 33.1㎡ (10평 + 다용도실3·창고2)",
+    "room": "오픈형 원룸 · 옥탑",
+    "buildYear": "2018",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "2018년 준신축 10평 + 다용도실 3평 + 개인창고 2평 + 외부 테라스 · 반려동물 협의 (위반건축물 표기)",
+    "pet": true,
+    "parking": false,
+    "violation": true,
+    "violationStatus": "violation",
+    "dealType": "중개 (당근부동산)",
+    "moveIn": "협의 가능",
+    "notes": "실사용 15평급 + 반려동물 협의 (위반건축물 표기 주의)",
+    "lat": 37.496273,
+    "lng": 126.9029733,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5282914/01M9WJD37HCVERVJDNYKTT8X9V.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5282914/01M9WJD3HSSWKF87JZA9RGNHN8.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5282914/01M9WJD3V4FQP3DDK8DY8EJ6R0.png?q=95&s=1000x1000&service=realty&t=inside&f=webp"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5282914",
+    "verifiedInfo": "2018 준신축 · 10평+창고+테라스 (위반건축물 표기)",
+    "trustLevel": "caution",
+    "trustBadge": "10평·위반표기"
+  },
+  {
+    "id": "t_dg_5224650",
+    "category": "terrace50",
+    "title": "영등포역 9분 7.7평 1.5룸형 옥탑 (전입·확정일자O)",
+    "region": "영등포구 영등포동",
+    "address": "서울특별시 영등포구 영신로9길 25 (영등포동)",
+    "station": "1호선 영등포역 도보 9분",
+    "lineGroup": "line14",
+    "areaGroup": "other",
+    "gu": "yeongdeungpo",
+    "areaBucket": "west",
+    "deposit": 2000,
+    "rent": 60,
+    "mgmt": 10,
+    "total": 70,
+    "priceNote": "보증금 2,000만 / 월세 60만 / 관리비 10만",
+    "size": "전용 25.5㎡ (7.7평)",
+    "room": "분리형 1.5룸 · 6층/6층",
+    "buildYear": "2012",
+    "outdoorType": "리모델링옥탑",
+    "roofVerified": true,
+    "roofText": "2012년식 6층 최상층 1.5룸형 옥탑 · 전입신고·확정일자 가능",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "unknown",
+    "dealType": "중개 (당근부동산)",
+    "moveIn": "협의 가능",
+    "notes": "1호선 영등포역 도보 9분 1.5룸 옥탑",
+    "lat": 37.5130558,
+    "lng": 126.909067,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5224650/01M8WS1VJY3FCQVAK94V7GCZFY.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5224650/01M8WS1VZZZYC0V5SXJPCX60A1.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5224650/01M8WS1W81RAKEJ9V0KXGE45NP.png?q=95&s=1000x1000&service=realty&t=inside&f=webp"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5224650",
+    "verifiedInfo": "영등포역 9분 · 1.5룸형 옥탑",
+    "trustLevel": "verified",
+    "trustBadge": "1호선 1.5룸 옥탑"
+  },
+  {
+    "id": "t_dg_5289701",
+    "category": "terrace50",
+    "title": "용산 후암동 옥상 단독사용 화이트톤 리모델링 옥탑",
+    "region": "용산구 후암동",
+    "address": "서울특별시 용산구 두텁바위로 108-21 (후암동)",
+    "station": "4호선 숙대입구·서울역 버스권 (후암동)",
+    "lineGroup": "line14",
+    "areaGroup": "other",
+    "gu": "yongsan",
+    "areaBucket": "other_area",
+    "deposit": 1000,
+    "rent": 55,
+    "mgmt": 0,
+    "total": 55,
+    "priceNote": "보증금 1,000만 / 월세 55만 (관리비 별도 확인)",
+    "size": "전용 16.52㎡ (5평)",
+    "room": "오픈형 원룸 · 3층/3층",
+    "buildYear": "1996",
+    "outdoorType": "리모델링옥탑",
+    "roofVerified": true,
+    "roofText": "용산 후암동 3층 옥상 단독사용 화이트톤 리모델링 풀옵션 옥탑 · 전입신고 가능",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "unknown",
+    "dealType": "중개 (당근부동산)",
+    "moveIn": "협의 가능",
+    "notes": "용산구 월 55만대 화이트톤 리모델링 옥상 단독사용",
+    "lat": 37.5474548,
+    "lng": 126.9819703,
+    "images": [
+      "https://img.kr.gcp-karroter.net/realty/article/5289701/01MABCTFFEZF7R8HX1TR2W2N4C.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5289701/01MABCTFQ0M3RG68AM9JEGGANZ.png?q=95&s=1000x1000&service=realty&t=inside&f=webp",
+      "https://img.kr.gcp-karroter.net/realty/article/5289701/01MABCTFZJ2J7JKPPKDPYFDJ95.png?q=95&s=1000x1000&service=realty&t=inside&f=webp"
+    ],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5289701",
+    "verifiedInfo": "용산 후암동 · 옥상 단독사용 화이트톤 리모델링",
+    "trustLevel": "verified",
+    "trustBadge": "용산 옥상단독"
+  },
+  {
+    "id": "t_pp_20272884",
+    "category": "terrace50",
+    "title": "안양 명학역 10분 1층 마당 보유 9.4평 투룸 (직거래·월 55만)",
+    "region": "안양시 만안구 안양동",
+    "address": "경기도 안양시 만안구 만안로77번길 12-1 (안양동 438-21)",
+    "station": "1호선 명학역 도보 10분 / 안양역 버스 8분",
+    "lineGroup": "line14",
+    "areaGroup": "other",
+    "gu": "anyang",
+    "areaBucket": "other_area",
+    "deposit": 500,
+    "rent": 52,
+    "mgmt": 3,
+    "total": 55,
+    "priceNote": "보증금 500만 / 월세 52만 / 관리비 3만 (직거래)",
+    "size": "전용 31㎡ (9.4평)",
+    "room": "투룸(방2/욕1) · 1층/4층",
+    "buildYear": "1993.03",
+    "outdoorType": "마당",
+    "roofVerified": true,
+    "roofText": "1층 다가구 마당 및 베란다 보유 · 풀옵션 · 전입신고 가능 · 위반건축물 없음 · 직거래 월 합계 55만!",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "직거래 (피터팬)",
+    "moveIn": "협의 가능",
+    "notes": "희귀한 직거래 + 합법(위반X) + 1층 마당 9.4평 투룸! 보증금 500/월 합계 55만",
+    "lat": 37.3899855,
+    "lng": 126.9317201,
+    "images": [
+      "https://img.peterpanz.com/photo/20261205/20270310/0a9287229e8a2f4a418efbfe71c56e90_origin.jpg",
+      "https://img.peterpanz.com/photo/20261205/20270310/b8c789291eb5b0d5f75f2d854859c655_origin.jpg",
+      "https://img.peterpanz.com/photo/20261205/20270310/258b571e86dfe86432baa44fb8c478e8_origin.jpg"
+    ],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20272884",
+    "verifiedInfo": "피터팬 직거래 · 1층 마당 · 위반건축물 없음",
+    "trustLevel": "direct",
+    "trustBadge": "직거래·1층 마당"
+  },
+  {
+    "id": "t_pp_20265404",
+    "category": "terrace50",
+    "title": "영등포구청역 5분 18평 투룸 전용 옥상 테라스 단독사용 (직거래·반려동물O)",
+    "region": "영등포구 당산동1가",
+    "address": "서울특별시 영등포구 당산동1가 269",
+    "station": "2·5호선 영등포구청역 도보 5분",
+    "lineGroup": "other",
+    "areaGroup": "other",
+    "gu": "yeongdeungpo",
+    "areaBucket": "west",
+    "deposit": 1000,
+    "rent": 85,
+    "mgmt": 5,
+    "total": 90,
+    "priceNote": "보증금 1,000만 / 월세 85만 / 관리비 5만 (직거래)",
+    "size": "전용 59.51㎡ (18평)",
+    "room": "투룸(방2/욕1) · 5층(옥탑)/5층",
+    "buildYear": "1991",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "18평 넓은 투룸 + 5층 전용 옥상 테라스 단독 사용 · 반려동물 가능 · 직거래 · 위반건축물 없음 (단, 전입신고 불가)",
+    "pet": true,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "직거래 (피터팬)",
+    "moveIn": "협의 가능",
+    "notes": "2·5호선 더블역세권 5분, 18평 직거래 단독옥상 (전입신고 불가 주의)",
+    "lat": 37.5223052,
+    "lng": 126.8990946,
+    "images": [
+      "https://img.peterpanz.com/photo/20261204/20265404/4ef46abc2fd71b1a7cc807f8f00a0bae_origin.jpg",
+      "https://img.peterpanz.com/photo/20261204/20265404/eb00fd61b1d8938ac6ac64b21ee1d41c_origin.jpg",
+      "https://img.peterpanz.com/photo/20261204/20265404/0f25436a0c94ee1194dbceeb7568c30f_origin.jpg"
+    ],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20265404",
+    "verifiedInfo": "피터팬 직거래 · 18평·반려동물O · 위반X (전입불가)",
+    "trustLevel": "direct",
+    "trustBadge": "직거래·18평테라스"
+  },
+  {
+    "id": "t_pp_20359543",
+    "category": "terrace50",
+    "title": "신대방동 보라매역 5분 2021 신축급 2층 테라스 1.5룸 (예민하우스)",
+    "region": "동작구 신대방동",
+    "address": "서울특별시 동작구 여의대방로22사길 4 (신대방동 360-224)",
+    "station": "7호선·신림선 보라매역 · 신대방삼거리역 도보 5분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "gu": "dongjak",
+    "areaBucket": "sadang_core",
+    "deposit": 5000,
+    "rent": 80,
+    "mgmt": 10,
+    "total": 90,
+    "priceNote": "보증금 5,000만 / 월세 80만 / 관리비 10만",
+    "size": "전용 27.04㎡ (8.2평)",
+    "room": "분리형 1.5룸 · 2층/5층 · 엘리베이터O",
+    "buildYear": "2021.09",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "2021년 신축급 2층 1룸 1거실 + 테라스 · 엘리베이터·주차 5대·풀옵션 · 위반건축물 없음",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "중개 (피터팬)",
+    "moveIn": "협의 가능",
+    "notes": "동작구 신축급 2층 합법 테라스 1.5룸 + 주차 5대",
+    "lat": 37.4973573,
+    "lng": 126.9246677,
+    "images": [
+      "https://img.peterpanz.com/photo/20261224/20359543/1e009267-5c1a-4054-a488-eb072dcf6993_origin.jpg",
+      "https://img.peterpanz.com/photo/20261224/20359543/4a639ae5-c9f6-4f07-abed-61c6a97719ee_origin.jpg",
+      "https://img.peterpanz.com/photo/20261224/20359543/501e9d45-866a-4e4f-826e-d3dce6afd84b_origin.jpg"
+    ],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20359543",
+    "verifiedInfo": "2021.09 신축급 · 2층 테라스 · 위반X · 주차O",
+    "trustLevel": "owner_verified",
+    "trustBadge": "신축 2층테라스"
+  },
+  {
+    "id": "t_pp_20258348",
+    "category": "terrace50",
+    "title": "대방동 보라매역 2분 2021 신축 인조잔디·울타리 테라스 (화담)",
+    "region": "동작구 대방동",
+    "address": "서울특별시 동작구 대방동 414-16 (화담)",
+    "station": "7호선·신림선 보라매역 도보 2~3분",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "gu": "dongjak",
+    "areaBucket": "sadang_core",
+    "deposit": 1000,
+    "rent": 55,
+    "mgmt": 10,
+    "total": 65,
+    "priceNote": "보증금 1,000만 / 월세 55만 / 관리비 10만 (Z매물 중개수수료 무료)",
+    "size": "전용 15㎡ (4.5평)",
+    "room": "오픈형 원룸 · 4층(옥탑)/4층 · 엘리베이터O",
+    "buildYear": "2021.09",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "2021년 신축 보라매역 초역세권 · 인조잔디·울타리 테라스 + 엘리베이터 · 거주민 평점 4.0 · 전입 가능",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "unknown",
+    "dealType": "중개 (피터팬 Z매물 수수료 100% 할인)",
+    "moveIn": "협의 가능",
+    "notes": "보증금 1,000만 + 2021 신축 + 엘리베이터 + 인조잔디 테라스 + 초역세권",
+    "lat": 37.5015,
+    "lng": 126.9212,
+    "images": [
+      "https://img.peterpanz.com/photo/20261203/20258348/6b1111cd9c723_origin.jpg",
+      "https://img.peterpanz.com/photo/20261203/20258348/6b1111cde29ac_origin.jpg",
+      "https://img.peterpanz.com/photo/20261203/20258348/6b1111ce40bea_origin.jpg"
+    ],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20258348",
+    "verifiedInfo": "2021.09 신축 · 보라매역 2분 · 인조잔디 테라스",
+    "trustLevel": "owner_verified",
+    "trustBadge": "신축 인조잔디"
+  },
+  {
+    "id": "t_pp_20356156",
+    "category": "terrace50",
+    "title": "대방동 보라매역 2021 준신축 깔끔 합법 옥탑 (쁘띠메종·평점 5.0)",
+    "region": "동작구 대방동",
+    "address": "서울특별시 동작구 대방동 389-39 (쁘띠메종)",
+    "station": "7호선·신림선 보라매역 역세권",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "gu": "dongjak",
+    "areaBucket": "sadang_core",
+    "deposit": 1500,
+    "rent": 60,
+    "mgmt": 5,
+    "total": 65,
+    "priceNote": "보증금 1,500만 / 월세 60만 / 관리비 5만",
+    "size": "전용 21.15㎡ (6.4평)",
+    "room": "오픈형 원룸 · 4층(옥탑)/4층",
+    "buildYear": "2021.12",
+    "outdoorType": "리모델링옥탑",
+    "roofVerified": true,
+    "roofText": "2021년 준신축 4층 옥탑 · 채광·보안 우수 · 거주민 평점 5.0 · 위반건축물 없음 · 네이버 확인매물",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "중개 (피터팬 Z매물 · 네이버 확인)",
+    "moveIn": "협의 가능",
+    "notes": "2021년 준신축 + 위반X + 거주민 평점 5.0",
+    "lat": 37.5067997,
+    "lng": 126.9291349,
+    "images": [
+      "https://img.peterpanz.com/photo/20261223/20356156/24f737b0-f5d3-4cf3-b209-d040467510d0_origin.jpg",
+      "https://img.peterpanz.com/photo/20261223/20356156/33868888-0f2c-44b9-8a57-f2afa24547ab_origin.jpg",
+      "https://img.peterpanz.com/photo/20261223/20356156/a88fd3e4-542d-4264-86c1-ed91bc4937d4_origin.jpg"
+    ],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20356156",
+    "verifiedInfo": "2021.12 준신축 · 네이버 확인 · 위반X · 평점 5.0",
+    "trustLevel": "owner_verified",
+    "trustBadge": "네이버확인·평점5.0"
+  },
+  {
+    "id": "t_pp_20230308",
+    "category": "terrace50",
+    "title": "신대방동 화이트톤 엘리베이터 5층 합법 옥탑 (평점 5.0)",
+    "region": "동작구 신대방동",
+    "address": "서울특별시 동작구 신대방동 344-61",
+    "station": "7호선 신대방삼거리역 도보권",
+    "lineGroup": "other",
+    "areaGroup": "sadang",
+    "gu": "dongjak",
+    "areaBucket": "sadang_core",
+    "deposit": 1000,
+    "rent": 50,
+    "mgmt": 10,
+    "total": 60,
+    "priceNote": "보증금 1,000만 / 월세 50만 / 관리비 10만",
+    "size": "전용 21.65㎡ (6.6평)",
+    "room": "오픈형 원룸 · 5층(옥탑)/5층 · 엘리베이터O",
+    "buildYear": "2017.09",
+    "outdoorType": "리모델링옥탑",
+    "roofVerified": true,
+    "roofText": "2017년식 화이트톤 채광 우수 5층 옥탑 + 엘리베이터 · 거주민 평점 5.0 · 위반건축물 없음",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "중개 (피터팬 Z매물 수수료 100% 할인)",
+    "moveIn": "협의 가능",
+    "notes": "월세 50만 + 엘리베이터 + 위반X + 거주민 평점 5.0",
+    "lat": 37.4955756,
+    "lng": 126.9195788,
+    "images": [
+      "https://img.peterpanz.com/photo/20261127/20230308/6b0929651b61f_origin.jpg",
+      "https://img.peterpanz.com/photo/20261127/20230308/6b092965a0a1c_origin.jpg",
+      "https://img.peterpanz.com/photo/20261127/20230308/6b09296628c93_origin.jpg"
+    ],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20230308",
+    "verifiedInfo": "2017.09 · 엘리베이터O · 위반X · 평점 5.0",
+    "trustLevel": "verified",
+    "trustBadge": "50만대·엘베·합법"
+  },
+  {
+    "id": "t_pp_20240583",
+    "category": "terrace50",
+    "title": "독산동 2017 주방분리형 합법 옥탑 원룸 (주차O)",
+    "region": "금천구 독산동",
+    "address": "서울특별시 금천구 독산동 149-33",
+    "station": "1·7호선 가산디지털단지역 · 2호선 구로디지털단지역 생활권",
+    "lineGroup": "line14",
+    "areaGroup": "other",
+    "gu": "geumcheon",
+    "areaBucket": "west",
+    "deposit": 1000,
+    "rent": 55,
+    "mgmt": 8,
+    "total": 63,
+    "priceNote": "보증금 1,000만 / 월세 55만 / 관리비 8만",
+    "size": "전용 19.8㎡ (6평)",
+    "room": "주방분리형 원룸 · 3층(옥탑)/3층",
+    "buildYear": "2017.04",
+    "outdoorType": "리모델링옥탑",
+    "roofVerified": true,
+    "roofText": "2017년식 주방분리형 3층 옥탑 · 주차 가능 · 위반건축물 없음 · 전입신고 가능",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "violationStatus": "legal",
+    "dealType": "중개 (피터팬 Z매물)",
+    "moveIn": "협의 가능",
+    "notes": "합법 건축물 + 주차 가능 + 보증금 1,000만/월 55만",
+    "lat": 37.468399,
+    "lng": 126.8979571,
+    "images": [
+      "https://img.peterpanz.com/photo/20250522/17563983/682eaed3539c4_origin.jpg",
+      "https://img.peterpanz.com/photo/20250522/17563983/682eaed40d59a_origin.jpg",
+      "https://img.peterpanz.com/photo/20250522/17563983/682eaed4c20f1_origin.jpg"
+    ],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20240583",
+    "verifiedInfo": "2017.04 · 위반건축물 없음 · 주차O",
+    "trustLevel": "verified",
+    "trustBadge": "합법·주차O"
+  },
+  {
+    "id": "t_pp_20303747",
+    "category": "terrace50",
+    "title": "신길동 2019 준신축 7.4평 깔끔 옥탑 (보증금 500)",
+    "region": "영등포구 신길동",
+    "address": "서울특별시 영등포구 신길로41라길 8-1 (신길동 284-2)",
+    "station": "7호선 신풍역·보라매역 권역",
+    "lineGroup": "other",
+    "areaGroup": "other",
+    "gu": "yeongdeungpo",
+    "areaBucket": "west",
+    "deposit": 500,
+    "rent": 60,
+    "mgmt": 10,
+    "total": 70,
+    "priceNote": "보증금 500만 / 월세 60만 / 관리비 10만",
+    "size": "전용 24.5㎡ (7.4평)",
+    "room": "오픈형 원룸 · 3층(옥탑)/3층",
+    "buildYear": "2019.09",
+    "outdoorType": "리모델링옥탑",
+    "roofVerified": true,
+    "roofText": "2019년 준신축 7.4평 옥탑 · 보증금 500만 소액 · 전입·확정일자 가능",
+    "pet": false,
+    "parking": false,
+    "violation": false,
+    "violationStatus": "unknown",
+    "dealType": "중개 (피터팬 Z매물)",
+    "moveIn": "협의 가능",
+    "notes": "보증금 500만 소액 + 2019년 준신축 7.4평",
+    "lat": 37.50801,
+    "lng": 126.907993,
+    "images": [
+      "https://img.peterpanz.com/photo/20251111/18403004/6912f121202c6_origin.jpg",
+      "https://img.peterpanz.com/photo/20251111/18403004/6912f121c0579_origin.jpg",
+      "https://img.peterpanz.com/photo/20251111/18403004/6912f1225992d_origin.jpg"
+    ],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20303747",
+    "verifiedInfo": "2019.09 준신축 · 보증금 500",
+    "trustLevel": "verified",
+    "trustBadge": "소액보증금·준신축"
+  },
+  {
+    "id": "t_pp_20298461",
+    "category": "terrace50",
+    "title": "서초동 교대역 3분 테라스·넓은 베란다 원룸 (주차 8대)",
+    "region": "서초구 서초동",
+    "address": "서울특별시 서초구 서초동 1639-7",
+    "station": "2·3호선 교대역 도보 3분",
+    "lineGroup": "other",
+    "areaGroup": "other",
+    "gu": "seocho",
+    "areaBucket": "other_area",
+    "deposit": 1000,
+    "rent": 60,
+    "mgmt": 10,
+    "total": 70,
+    "priceNote": "보증금 1,000만 / 월세 60만 / 관리비 10만",
+    "size": "전용 18.71㎡ (5.7평)",
+    "room": "오픈형 원룸 · 고층/5층",
+    "buildYear": "2001.09",
+    "outdoorType": "테라스",
+    "roofVerified": true,
+    "roofText": "교대역 도보 3분 초역세권 · 테라스 및 넓은 베란다 · 주차 가능(총 8대)",
+    "pet": false,
+    "parking": true,
+    "violation": false,
+    "violationStatus": "unknown",
+    "dealType": "중개 (피터팬)",
+    "moveIn": "협의 가능",
+    "notes": "서초 교대역 3분 초역세권 + 주차 8대 + 테라스/넓은 베란다",
+    "lat": 37.48818,
+    "lng": 127.01751,
+    "images": [
+      "https://img.peterpanz.com/photo/20261008/20000338/6ac73cbc8eef3_origin.jpg",
+      "https://img.peterpanz.com/photo/20261008/20000338/6ac73cbcd0133_origin.jpg",
+      "https://img.peterpanz.com/photo/20261008/20000338/6ac73cbd142ec_origin.jpg"
+    ],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20298461",
+    "verifiedInfo": "교대역 3분 · 주차O · 테라스/넓은 베란다",
+    "trustLevel": "verified",
+    "trustBadge": "교대역 3분·주차O"
   }
 ];
 
@@ -6056,13 +6984,16 @@
         });
       } else if (currentTab === "terrace50") {
         arr = TERRACE_LISTINGS.filter(item => {
+          if (currentTerraceFilter === "verified_top") return item.trustLevel === "direct" || item.trustLevel === "owner_verified";
           if (currentTerraceFilter === "terrace") return item.outdoorType === "테라스";
+          if (currentTerraceFilter === "yard") return item.outdoorType === "마당";
           if (currentTerraceFilter === "legal") return item.violationStatus === "legal";
           if (currentTerraceFilter === "newbuild") return parseInt((item.buildYear || "0").slice(0, 4), 10) >= 2021;
           if (currentTerraceFilter === "rent50_65") return item.rent >= 50 && item.rent <= 65;
           if (currentTerraceFilter === "lowdep") return item.deposit <= 2000;
-          if (currentTerraceFilter === "dongjak") return item.gu === "dongjak";
-          if (currentTerraceFilter === "gwanak") return item.gu === "gwanak";
+          if (currentTerraceFilter === "sadang_core") return item.areaBucket === "sadang_core" || item.gu === "dongjak" || item.gu === "gwanak";
+          if (currentTerraceFilter === "west") return item.areaBucket === "west";
+          if (currentTerraceFilter === "other_area") return item.areaBucket === "other_area";
           return true;
         });
       } else {
@@ -6153,7 +7084,7 @@
               <span class="tag ${trustTagClass}">${item.trustBadge}</span>
               ${currentTab === "wide50" && item.pyeong ? `<span class="tag wide-py">📐 ${item.pyeong}평 · 평당 ${(item.total / item.pyeong).toFixed(1)}만</span>` : ""}
               ${item.buildYear ? `<span class="tag yr">${item.buildYear.slice(0,4)}년</span>` : ""}
-              ${item.outdoorType === "테라스" ? `<span class="tag terrace">🌿 단독 테라스</span>` : (item.roofVerified ? `<span class="tag roof">옥상 활용</span>` : "")}
+              ${item.outdoorType === "마당" ? `<span class="tag yard">🏡 1층 마당</span>` : (item.outdoorType === "테라스" ? `<span class="tag terrace">🌿 단독 테라스</span>` : (item.roofVerified ? `<span class="tag roof">옥상 활용</span>` : ""))}
               ${item.violationStatus === "legal" ? `<span class="tag legal">위반X</span>` : ""}
               ${item.violation ? `<span class="tag warn">위반건축물</span>` : ""}
             </div>
@@ -6196,7 +7127,7 @@
       roofEl.className = `roof-box ${item.roofVerified ? "" : "unverified"}`;
       const isWide = item.id.startsWith("w50_");
       roofEl.className = `roof-box ${(isWide || item.roofVerified) ? "" : "unverified"}`;
-      roofEl.innerHTML = `<b>${isWide ? "📐 컨디션 & 가성비 핵심 분석" : (item.outdoorType === "테라스" ? "🌿 테라스 · 야외공간 정보" : (item.roofVerified ? "✅ 옥상 활용 정보" : "ℹ️ 옥상 활용 미기재"))}</b><br/>${item.roofText}`;
+      roofEl.innerHTML = `<b>${isWide ? "📐 컨디션 & 가성비 핵심 분석" : (item.outdoorType === "마당" ? "🏡 마당 · 단독 야외공간 정보" : (item.outdoorType === "테라스" ? "🌿 테라스 · 야외공간 정보" : (item.roofVerified ? "✅ 옥상 활용 정보" : "ℹ️ 옥상 활용 미기재")))}</b><br/>${item.roofText}`;
 
       document.getElementById("detailGrid").innerHTML = `
         <div class="info-label">위치</div><div class="info-val">${item.address}</div>
