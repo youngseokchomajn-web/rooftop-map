@@ -167,6 +167,40 @@
       white-space: nowrap;
       text-align: center;
     }
+    .main-tab.hub-tab {
+      grid-column: 1 / -1;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+    }
+    .main-tab.hub-tab.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+    .hub-banner {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .tag.hub-area { background: #e0f2fe; color: #0369a1; font-weight: 800; }
+    .hub-station-marker {
+      background: #0284c7;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
+      white-space: nowrap;
+      text-align: center;
+    }
     .main-tab {
       border: none;
       background: transparent;
@@ -751,6 +785,7 @@
           <button class="main-tab terrace-tab" data-tab="terrace50">🌿 테라스 50+ (52)</button>
           <button class="main-tab wide-tab" data-tab="wide50">📐 50만 광평수 (51)</button>
           <button class="main-tab isu-tab" data-tab="isu100">🚇 이수역 체감 100↓ 퀄리티 원·투룸 (48)</button>
+          <button class="main-tab hub-tab" data-tab="hub4">📍 4대 거점·투룸 특선 (28)</button>
         </div>
         <div class="core-banner" id="coreBanner">
           집주인 직거래 · 네이버 집주인확인 · 플랫폼 교차검증 완료된 핵심 추천 10선입니다.
@@ -797,6 +832,21 @@
           <button class="chip" data-ifilter="wide">📐 7.5평+ (10)</button>
           <button class="chip" data-ifilter="monthly">💵 월세·반전세 (33)</button>
           <button class="chip" data-ifilter="jeonse">🏦 전세 체감100↓ (15)</button>
+        </div>
+        <div class="hub-banner" id="hubBanner" style="display:none;">
+          <b>이수역·삼각지역 상태좋은 투룸</b> + <b>서울역(연세 세브란스)·삼각지·충무로역</b> 깔끔·가성비 실매물 <b>28선</b>입니다. (다방·당근·피터팬 실사진 검증 · 반지하 제외 · 체감 월세는 보증금 연 4.5% 환산)
+        </div>
+        <div class="filter-row" id="hubFilters" style="display:none;">
+          <button class="chip active" data-hfilter="all">전체 (28)</button>
+          <button class="chip" data-hfilter="tworoom">🚪 투룸 (13)</button>
+          <button class="chip" data-hfilter="oneroom">🏠 원·1.5룸 (15)</button>
+          <button class="chip" data-hfilter="isu">🚇 이수 투룸 (7)</button>
+          <button class="chip" data-hfilter="samgakji">🔺 삼각지 (9)</button>
+          <button class="chip" data-hfilter="seoul">🚉 서울역·세브란스 (6)</button>
+          <button class="chip" data-hfilter="chungmuro">🎬 충무로 (6)</button>
+          <button class="chip" data-hfilter="newbuild">✨ 신축급 2020~ (14)</button>
+          <button class="chip" data-hfilter="monthly">💵 월세·반전세 (14)</button>
+          <button class="chip" data-hfilter="jeonse">🏦 전세 (14)</button>
         </div>
         <div class="filter-row" id="filters" style="display:none;">
           <button class="chip active" data-filter="all">전체 (75)</button>
@@ -10341,7 +10391,1104 @@
   }
 ];
 
-    [...LISTINGS, ...TERRACE_LISTINGS, ...WIDE50_LISTINGS, ...ISU100_LISTINGS].forEach(item => {
+    const HUB4_LISTINGS = [
+  {
+    "id": "hub_isu_4951489",
+    "title": "[이수 투룸] 사당동 2026.12 초신축 복층+단독테라스 투룸 (전세 2.5억)",
+    "region": "동작구 사당동",
+    "gu": "dongjak",
+    "hubArea": "isu",
+    "address": "서울특별시 동작구 사당로30길 34 (사당동)",
+    "station": "4·7호선 이수역 도보 4분 · 총신대입구역 도보 9분",
+    "deposit": 25000,
+    "rent": 0,
+    "mgmt": 7,
+    "total": 101,
+    "effectiveRent": 100.8,
+    "actualFixed": 7,
+    "dealCategory": "전세",
+    "pyeong": 7.7,
+    "size": "전용 25.73㎡ (7.7평) + 복층·단독테라스",
+    "room": "투룸 복층형 · 고층/5층 · EL있음",
+    "roomType": "투룸",
+    "buildYear": "2026",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 100.8만 원 (월세 0만 + 관리비 7만 + 보증금 기회비용 93.8만 · 연 4.5% 환산). 2026.12 초신축 첫입주 · 단독 테라스 · 통창 개방감 · 시스템에어컨·인덕션·냉장고·세탁기 풀옵션 · HUG/버팀목 대출·보증보험·반려동물 가능",
+    "priceNote": "전세 25,000만 + 관리비 7만 → 체감 월 100.8만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2026.12 초신축 첫입주 · 단독 테라스 · 통창 개방감 · 시스템에어컨·인덕션·냉장고·세탁기 풀옵션 · HUG/버팀목 대출·보증보험·반려동물 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.48117,
+    "lng": 126.98082,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4951489",
+    "verifiedInfo": "당근부동산 실사진 검증 · 2026년 12월 초신축",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물",
+    "outdoorType": "테라스"
+  },
+  {
+    "id": "hub_isu_6b13c83",
+    "title": "[이수 투룸] 방배동 825-8 2026.06 신축 첫입주 풀옵션 투룸 (전세 3.0억)",
+    "region": "서초구 방배동",
+    "gu": "seocho",
+    "hubArea": "isu",
+    "address": "서울특별시 서초구 방배동 825-8",
+    "station": "4·7호선 총신대입구역(이수역) 396m (도보 5~6분)",
+    "deposit": 30000,
+    "rent": 0,
+    "mgmt": 7,
+    "total": 120,
+    "effectiveRent": 119.5,
+    "actualFixed": 7,
+    "dealCategory": "전세",
+    "pyeong": 9.0,
+    "size": "전용 29.82㎡ (9.0평)",
+    "room": "투룸 · 2/5층 · EL있음",
+    "roomType": "투룸",
+    "buildYear": "2026",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 119.5만 원 (월세 0만 + 관리비 7만 + 보증금 기회비용 112.5만 · 연 4.5% 환산). 2026.06 신축 첫입주 · 남서향 · 천장형에어컨·냉장고·세탁기·인덕션 풀옵션 · 주차 가능 · 전세자금대출·보증보험 가능",
+    "priceNote": "전세 30,000만 + 관리비 7만 → 체감 월 119.5만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2026.06 신축 첫입주 · 남서향 · 천장형에어컨·냉장고·세탁기·인덕션 풀옵션 · 주차 가능 · 전세자금대출·보증보험 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.4882,
+    "lng": 126.9862,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?roomFloorList=%5B%22GROUND_FIRST%22%2C%22GROUND_SECOND_OVER%22%5D&roomTypeList=%5B%22TWO_ROOM%22%5D&m_lat=37.4858&m_lng=126.9821&m_zoom=16&detail_type=room&detail_id=6b13c83e3d9256489ae94453",
+    "verifiedInfo": "다방 실사진 검증 · 2026년 6월 신축 첫입주",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_isu_20288742",
+    "title": "[이수 투룸] 방배동 823-7 2027.01 준공예정 초신축 풀옵션 투룸 (전세 3.4억)",
+    "region": "서초구 방배동",
+    "gu": "seocho",
+    "hubArea": "isu",
+    "address": "서울특별시 서초구 방배동 823-7",
+    "station": "4·7호선 이수역·총신대입구역 도보 7분 이내",
+    "deposit": 34000,
+    "rent": 0,
+    "mgmt": 8,
+    "total": 136,
+    "effectiveRent": 135.5,
+    "actualFixed": 8,
+    "dealCategory": "전세",
+    "pyeong": 8.9,
+    "size": "전용 29.5㎡ (8.9평)",
+    "room": "투룸 분리형 · 3/5층 · EL있음",
+    "roomType": "투룸",
+    "buildYear": "2027",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 135.5만 원 (월세 0만 + 관리비 8만 + 보증금 기회비용 127.5만 · 연 4.5% 환산). 2027.01 준공예정 초신축 첫입주 · 천장에어컨·냉장고·세탁기 풀옵션 · 주차 가능(8대) · 전세자금대출·보증보험 가능",
+    "priceNote": "전세 34,000만 + 관리비 8만 → 체감 월 135.5만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "2027.01.31 이후 협의",
+    "notes": "2027.01 준공예정 초신축 첫입주 · 천장에어컨·냉장고·세탁기 풀옵션 · 주차 가능(8대) · 전세자금대출·보증보험 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.4876,
+    "lng": 126.9868,
+    "images": [],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20288742",
+    "verifiedInfo": "피터팬 실매물 · 2027년 초신축 첫입주",
+    "trustLevel": "verified",
+    "trustBadge": "피터팬 실매물"
+  },
+  {
+    "id": "hub_isu_20264679",
+    "title": "[이수 투룸] 사당동 펠리체하우스 2023.11 신축 투룸 월세 (5,000/80+10)",
+    "region": "동작구 사당동",
+    "gu": "dongjak",
+    "hubArea": "isu",
+    "address": "서울특별시 동작구 사당동 1012-28",
+    "station": "4·7호선 이수역·총신대입구역 도보 약 8~9분",
+    "deposit": 5000,
+    "rent": 80,
+    "mgmt": 10,
+    "total": 109,
+    "effectiveRent": 108.8,
+    "actualFixed": 90,
+    "dealCategory": "월세",
+    "pyeong": 8.0,
+    "size": "전용 26.45㎡ (8.0평)",
+    "room": "투룸 분리형 · 고층/4층 · EL있음",
+    "roomType": "투룸",
+    "buildYear": "2023",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 108.8만 원 (월세 80만 + 관리비 10만 + 보증금 기회비용 18.8만 · 연 4.5% 환산). 2023.11 신축 · 위반건축물 아님 명시 · 남동향 · 관리비에 인터넷·TV·수도 포함 · 큰길가 · 전입·대출 문의 가능",
+    "priceNote": "보증금 5,000만 / 월세 80만 + 관리비 10만 → 체감 월 108.8만 (실지출 90만)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2023.11 신축 · 위반건축물 아님 명시 · 남동향 · 관리비에 인터넷·TV·수도 포함 · 큰길가 · 전입·대출 문의 가능",
+    "violation": false,
+    "violationStatus": "legal",
+    "lat": 37.4857,
+    "lng": 126.97235,
+    "images": [],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20264679",
+    "verifiedInfo": "피터팬 실매물 · 2023년 신축 · 위반X",
+    "trustLevel": "verified",
+    "trustBadge": "피터팬 실매물"
+  },
+  {
+    "id": "hub_isu_6b2923ee",
+    "title": "[이수 투룸] 사당동 13평 올리모델링 저보증금 투룸 월세 (1,000/100+3)",
+    "region": "동작구 사당동",
+    "gu": "dongjak",
+    "hubArea": "isu",
+    "address": "서울특별시 동작구 사당동 (이수역 도보권)",
+    "station": "4·7호선 이수역 492m (도보 5~7분)",
+    "deposit": 1000,
+    "rent": 100,
+    "mgmt": 3,
+    "total": 107,
+    "effectiveRent": 106.8,
+    "actualFixed": 103,
+    "dealCategory": "월세",
+    "pyeong": 13.0,
+    "size": "전용 42.97㎡ (13.0평)",
+    "room": "투룸 · 1/2층(2층 같은 1층)",
+    "roomType": "투룸",
+    "buildYear": "2000",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 106.8만 원 (월세 100만 + 관리비 3만 + 보증금 기회비용 3.8만 · 연 4.5% 환산). 올리모델링 깔끔 컨디션 · 전용 13평 넓은 면적 · 남향 · 보증금 1,000만 저보증금 월세 · 관리비 3만",
+    "priceNote": "보증금 1,000만 / 월세 100만 + 관리비 3만 → 체감 월 106.8만 (실지출 103만)",
+    "dealType": "중개",
+    "moveIn": "즉시·협의 입주",
+    "notes": "올리모델링 깔끔 컨디션 · 전용 13평 넓은 면적 · 남향 · 보증금 1,000만 저보증금 월세 · 관리비 3만",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.4848,
+    "lng": 126.9772,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?roomFloorList=%5B%22GROUND_FIRST%22%2C%22GROUND_SECOND_OVER%22%5D&roomTypeList=%5B%22TWO_ROOM%22%5D&m_lat=37.4858&m_lng=126.9821&m_zoom=16&detail_type=room&detail_id=6b2923ee5b450171612ea37d",
+    "verifiedInfo": "다방 실사진 검증 · 올리모델링 13평",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_isu_5395539",
+    "title": "[이수 투룸] 사당동 서광시티뷰 초역세 15.7평 거실형 투룸 (4,000/150+20)",
+    "region": "동작구 사당동",
+    "gu": "dongjak",
+    "hubArea": "isu",
+    "address": "서울특별시 동작구 동작대로27다길 29 (사당동)",
+    "station": "4·7호선 이수역 도보 3분 · 총신대입구역 도보 4분",
+    "deposit": 4000,
+    "rent": 150,
+    "mgmt": 20,
+    "total": 185,
+    "effectiveRent": 185.0,
+    "actualFixed": 170,
+    "dealCategory": "월세",
+    "pyeong": 15.7,
+    "size": "전용 52.2㎡ (15.7평)",
+    "room": "투룸 · 4/5층 · EL있음 · 주차 1.1대",
+    "roomType": "투룸",
+    "buildYear": "2007",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 185.0만 원 (월세 150만 + 관리비 20만 + 보증금 기회비용 15.0만 · 연 4.5% 환산). 이수역 도보 3분 초역세권 · 전용 15.7평 넓은 거실형 투룸 · 남동향 채광 · 깔끔 관리 · 반려동물 가능",
+    "priceNote": "보증금 4,000만 / 월세 150만 + 관리비 20만 → 체감 월 185.0만 (실지출 170만)",
+    "dealType": "중개",
+    "moveIn": "2027.01.29 이후 협의",
+    "notes": "이수역 도보 3분 초역세권 · 전용 15.7평 넓은 거실형 투룸 · 남동향 채광 · 깔끔 관리 · 반려동물 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.48625,
+    "lng": 126.98059,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5395539",
+    "verifiedInfo": "당근부동산 실사진 검증 · 초역세 15.7평",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  },
+  {
+    "id": "hub_isu_5041392",
+    "title": "[이수 투룸] 방배동 도배완료 17.8평 넓은 투룸 전세 (3.5억+7)",
+    "region": "서초구 방배동",
+    "gu": "seocho",
+    "hubArea": "isu",
+    "address": "서울특별시 서초구 서초대로4길 10 (방배동)",
+    "station": "4·7호선 이수역 도보 6분 · 총신대입구역 도보 10분",
+    "deposit": 35000,
+    "rent": 0,
+    "mgmt": 7,
+    "total": 138,
+    "effectiveRent": 138.2,
+    "actualFixed": 7,
+    "dealCategory": "전세",
+    "pyeong": 17.8,
+    "size": "전용 58.9㎡ (17.8평)",
+    "room": "투룸 · 3/4층 · 무료주차",
+    "roomType": "투룸",
+    "buildYear": "1997",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 138.2만 원 (월세 0만 + 관리비 7만 + 보증금 기회비용 131.2만 · 연 4.5% 환산). 도배 완료 깔끔 · 전용 17.8평 넓은 거실 구조 · 남향 · 무료주차 · 전세자금대출·보증보험·반려동물 가능",
+    "priceNote": "전세 35,000만 + 관리비 7만 → 체감 월 138.2만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "도배 완료 깔끔 · 전용 17.8평 넓은 거실 구조 · 남향 · 무료주차 · 전세자금대출·보증보험·반려동물 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.48349,
+    "lng": 126.9861,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5041392",
+    "verifiedInfo": "당근부동산 실사진 검증 · 17.8평 넓은 투룸",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  },
+  {
+    "id": "hub_sam_6b3203db",
+    "title": "[삼각지 원룸] 한강로2가 45-1 남향 풀옵션 원룸 전세 (1.7억+6)",
+    "region": "용산구 한강로2가",
+    "gu": "yongsan",
+    "hubArea": "samgakji",
+    "address": "서울특별시 용산구 한강로2가 45-1",
+    "station": "4·6호선 삼각지역 239m (도보 5분) · 신용산역 479m",
+    "deposit": 17000,
+    "rent": 0,
+    "mgmt": 6,
+    "total": 70,
+    "effectiveRent": 69.8,
+    "actualFixed": 6,
+    "dealCategory": "전세",
+    "pyeong": 4.5,
+    "size": "전용 15.0㎡ (4.5평)",
+    "room": "원룸 · 2/5층 · EL있음",
+    "roomType": "원룸",
+    "buildYear": "2012",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 69.8만 원 (월세 0만 + 관리비 6만 + 보증금 기회비용 63.8만 · 연 4.5% 환산). 삼각지역 도보 5분 초역세 · 남향 채광 · 풀옵션(에어컨·붙박이장·냉장고·세탁기·인덕션) · 전세자금대출·보증보험 가능",
+    "priceNote": "전세 17,000만 + 관리비 6만 → 체감 월 69.8만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "삼각지역 도보 5분 초역세 · 남향 채광 · 풀옵션(에어컨·붙박이장·냉장고·세탁기·인덕션) · 전세자금대출·보증보험 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5328,
+    "lng": 126.9722,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?roomFloorList=%5B%22GROUND_FIRST%22%2C%22GROUND_SECOND_OVER%22%5D&m_lat=37.5339788&m_lng=126.9724714&m_zoom=16&detail_type=room&detail_id=6b3203dbec1b974f0721dcac",
+    "verifiedInfo": "다방 실사진 검증 · 삼각지역 도보 5분",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_sam_5298413",
+    "title": "[삼각지 1.5룸] 한강로2가 2020년식 1룸1거실 분리형 전세 (3.0억+7)",
+    "region": "용산구 한강로2가",
+    "gu": "yongsan",
+    "hubArea": "samgakji",
+    "address": "서울특별시 용산구 한강대로50길 37 (한강로2가)",
+    "station": "4·6호선 삼각지역 도보 4~7분 (용리단길 인근)",
+    "deposit": 30000,
+    "rent": 0,
+    "mgmt": 7,
+    "total": 120,
+    "effectiveRent": 119.5,
+    "actualFixed": 7,
+    "dealCategory": "전세",
+    "pyeong": 6.7,
+    "size": "전용 22.27㎡ (6.7평)",
+    "room": "1.5룸·분리형 · 2/5층 · EL있음",
+    "roomType": "1.5룸·분리형",
+    "buildYear": "2020",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 119.5만 원 (월세 0만 + 관리비 7만 + 보증금 기회비용 112.5만 · 연 4.5% 환산). 2020년 준신축 · 1룸1거실 분리형 · 남동향 채광 · 천장형에어컨·붙박이장 풀옵션 · 전세대출·보증보험 가능",
+    "priceNote": "전세 30,000만 + 관리비 7만 → 체감 월 119.5만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "2027.02.24 이후 협의",
+    "notes": "2020년 준신축 · 1룸1거실 분리형 · 남동향 채광 · 천장형에어컨·붙박이장 풀옵션 · 전세대출·보증보험 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.53168,
+    "lng": 126.97184,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5298413",
+    "verifiedInfo": "당근부동산 실사진 검증 · 2020년 준신축",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  },
+  {
+    "id": "hub_sam_5474259",
+    "title": "[삼각지 오피스텔] 한강로2가 벽산메가트리움 26층 고층 전세 (2.71억)",
+    "region": "용산구 한강로2가",
+    "gu": "yongsan",
+    "hubArea": "samgakji",
+    "address": "서울특별시 용산구 한강대로43길 8 (한강로2가)",
+    "station": "4·6호선 삼각지역 도보 3~5분 · 신용산역 도보 4~8분",
+    "deposit": 27120,
+    "rent": 0,
+    "mgmt": 0,
+    "total": 102,
+    "effectiveRent": 101.7,
+    "actualFixed": 0,
+    "dealCategory": "전세",
+    "pyeong": 9.0,
+    "size": "전용 29.89㎡ (9.0평)",
+    "room": "오피스텔 원룸 · 26/33층 · EL·자주식주차",
+    "roomType": "원룸",
+    "buildYear": "2005",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 101.7만 원 (월세 0만 + 관리비 0만 + 보증금 기회비용 101.7만 · 연 4.5% 환산). 삼각지역 도보 3~5분 · 728세대 대단지 고층 남동향 채광 · 세탁기·냉장고·에어컨 풀옵션 (관리비 단지규정 별도 확인)",
+    "priceNote": "전세 27,120만 + 관리비 0만 → 체감 월 101.7만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "2027.01.18 이후 협의",
+    "notes": "삼각지역 도보 3~5분 · 728세대 대단지 고층 남동향 채광 · 세탁기·냉장고·에어컨 풀옵션 (관리비 단지규정 별도 확인)",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5324,
+    "lng": 126.9702,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5474259",
+    "verifiedInfo": "당근부동산 실사진 검증 · 대단지 고층",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  },
+  {
+    "id": "hub_sam_6b2cf70c",
+    "title": "[삼각지 1.5룸] 신계동 15평 넓은 베란다 분리형 월세 (5,000/120+7.5)",
+    "region": "용산구 신계동",
+    "gu": "yongsan",
+    "hubArea": "samgakji",
+    "address": "서울특별시 용산구 신계동 1-216",
+    "station": "4·6호선 삼각지역 평지 도보 8~9분 · 효창공원앞역 565m",
+    "deposit": 5000,
+    "rent": 120,
+    "mgmt": 8,
+    "total": 147,
+    "effectiveRent": 146.8,
+    "actualFixed": 128,
+    "dealCategory": "월세",
+    "pyeong": 15.0,
+    "size": "전용 48.64㎡ (15.0평)",
+    "room": "분리형 원룸 · 4/5층 · 주차가능",
+    "roomType": "1.5룸·분리형",
+    "buildYear": "2007",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 146.8만 원 (월세 120만 + 관리비 8만 + 보증금 기회비용 18.8만 · 연 4.5% 환산). 전용 15평 대형 분리형 + 넓은 베란다 · 남향 · 풀옵션 · 비디오폰·CCTV·현관보안 · 평지 역세권",
+    "priceNote": "보증금 5,000만 / 월세 120만 + 관리비 8만 → 체감 월 146.8만 (실지출 128만)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "전용 15평 대형 분리형 + 넓은 베란다 · 남향 · 풀옵션 · 비디오폰·CCTV·현관보안 · 평지 역세권",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.53539,
+    "lng": 126.96462,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?roomFloorList=%5B%22GROUND_FIRST%22%2C%22GROUND_SECOND_OVER%22%5D&m_lat=37.5339788&m_lng=126.9724714&m_zoom=16&detail_type=room&detail_id=6b2cf70c8403f60ff1313161",
+    "verifiedInfo": "다방 실사진 검증 · 15평 넓은 베란다",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_sam_6b0e41c4",
+    "title": "[삼각지 투룸] 원효로2가 2020년식 평지 준신축 투룸 전세 (2.9억+6)",
+    "region": "용산구 원효로2가",
+    "gu": "yongsan",
+    "hubArea": "samgakji",
+    "address": "서울특별시 용산구 원효로2가 23-10",
+    "station": "4·6호선 삼각지역 평지 도보 9~10분 · 효창공원앞역 440m",
+    "deposit": 29000,
+    "rent": 0,
+    "mgmt": 6,
+    "total": 115,
+    "effectiveRent": 114.8,
+    "actualFixed": 6,
+    "dealCategory": "전세",
+    "pyeong": 9.0,
+    "size": "전용 29.73㎡ (9.0평)",
+    "room": "투룸 · 중층/6층 · 주차가능",
+    "roomType": "투룸",
+    "buildYear": "2020",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 114.8만 원 (월세 0만 + 관리비 6만 + 보증금 기회비용 108.8만 · 연 4.5% 환산). 2020.09 준신축 · 천장형에어컨·냉장고·세탁기·베란다 풀옵션 · HUG 버팀목대출·보증보험 가능 · 평지",
+    "priceNote": "전세 29,000만 + 관리비 6만 → 체감 월 114.8만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2020.09 준신축 · 천장형에어컨·냉장고·세탁기·베란다 풀옵션 · HUG 버팀목대출·보증보험 가능 · 평지",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5361,
+    "lng": 126.9625,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?roomFloorList=%5B%22GROUND_FIRST%22%2C%22GROUND_SECOND_OVER%22%5D&m_lat=37.5339788&m_lng=126.9724714&m_zoom=16&detail_type=room&detail_id=6b0e41c4150554107f95b49d",
+    "verifiedInfo": "다방 실사진 검증 · 2020년 준신축 투룸",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_sam_6b33778b",
+    "title": "[삼각지 투룸] 원효로1가 하람휴 2019 준신축 투룸 오피스텔 (전세 3.0억+12)",
+    "region": "용산구 원효로1가",
+    "gu": "yongsan",
+    "hubArea": "samgakji",
+    "address": "서울특별시 용산구 원효로1가 28-10",
+    "station": "4·6호선 삼각지역 평지 도보 9~10분 · 남영역 435m",
+    "deposit": 30000,
+    "rent": 0,
+    "mgmt": 12,
+    "total": 124,
+    "effectiveRent": 124.5,
+    "actualFixed": 12,
+    "dealCategory": "전세",
+    "pyeong": 8.9,
+    "size": "전용 29.56㎡ (8.9평)",
+    "room": "투룸 오피스텔 · 2/14층 · EL있음",
+    "roomType": "투룸",
+    "buildYear": "2019",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 124.5만 원 (월세 0만 + 관리비 12만 + 보증금 기회비용 112.5만 · 연 4.5% 환산). 2019년 준신축 · 남동향 · 천장형에어컨·붙박이장·냉장고·세탁기·인덕션 풀옵션 · 경비원·보안 우수 · 버팀목·보증보험 가능",
+    "priceNote": "전세 30,000만 + 관리비 12만 → 체감 월 124.5만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "2027.02.15 이후 협의",
+    "notes": "2019년 준신축 · 남동향 · 천장형에어컨·붙박이장·냉장고·세탁기·인덕션 풀옵션 · 경비원·보안 우수 · 버팀목·보증보험 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5397,
+    "lng": 126.96696,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?roomFloorList=%5B%22GROUND_FIRST%22%2C%22GROUND_SECOND_OVER%22%5D&m_lat=37.5339788&m_lng=126.9724714&m_zoom=16&detail_type=room&detail_id=6b33778b3580c1681e4a4b7a",
+    "verifiedInfo": "다방 실사진 검증 · 2019년 준신축 오피스텔",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_sam_6b0e34bc",
+    "title": "[삼각지 투룸] 원효로2가 에테르나인용산 2026 신축 투룸 (전세 4.2억+13)",
+    "region": "용산구 원효로2가",
+    "gu": "yongsan",
+    "hubArea": "samgakji",
+    "address": "서울특별시 용산구 원효로2가 17",
+    "station": "4·6호선 삼각지역 평지 도보 10~11분 · 효창공원앞역 339m",
+    "deposit": 42000,
+    "rent": 0,
+    "mgmt": 13,
+    "total": 170,
+    "effectiveRent": 170.5,
+    "actualFixed": 13,
+    "dealCategory": "전세",
+    "pyeong": 8.7,
+    "size": "전용 28.62㎡ (8.7평)",
+    "room": "투룸 오피스텔 · 9/20층 · EL있음",
+    "roomType": "투룸",
+    "buildYear": "2026",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 170.5만 원 (월세 0만 + 관리비 13만 + 보증금 기회비용 157.5만 · 연 4.5% 환산). 2026.04 신축 · 남향 · 하이엔드 풀옵션(건조겸용세탁기·식기세척기·스마트미러·헬스장 커뮤니티) · 전입 가능",
+    "priceNote": "전세 42,000만 + 관리비 13만 → 체감 월 170.5만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2026.04 신축 · 남향 · 하이엔드 풀옵션(건조겸용세탁기·식기세척기·스마트미러·헬스장 커뮤니티) · 전입 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5366,
+    "lng": 126.9633,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?roomFloorList=%5B%22GROUND_FIRST%22%2C%22GROUND_SECOND_OVER%22%5D&m_lat=37.5339788&m_lng=126.9724714&m_zoom=16&detail_type=room&detail_id=6b0e34bcfd4ea45abe6044a7",
+    "verifiedInfo": "다방 실사진 검증 · 2026년 하이엔드 신축",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_sam_4919779",
+    "title": "[삼각지 투룸] 문배동 용산KCC웰츠타워 17.7평 방2·화2 주상복합 (전세 5.5억+25)",
+    "region": "용산구 문배동",
+    "gu": "yongsan",
+    "hubArea": "samgakji",
+    "address": "서울특별시 용산구 백범로90길 90 (문배동)",
+    "station": "4·6호선 삼각지역·효창공원앞역 도보 10분 · 남영역 7분",
+    "deposit": 55000,
+    "rent": 0,
+    "mgmt": 25,
+    "total": 231,
+    "effectiveRent": 231.2,
+    "actualFixed": 25,
+    "dealCategory": "전세",
+    "pyeong": 17.7,
+    "size": "전용 58.55㎡ (17.7평)",
+    "room": "주상복합 방2·욕2 · 중층/39층 · EL·자주식주차",
+    "roomType": "투룸",
+    "buildYear": "2015",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 231.2만 원 (월세 0만 + 관리비 25만 + 보증금 기회비용 206.2만 · 연 4.5% 환산). 2015년식 대단지 주상복합 · 남동향 · 에어컨3대·식세기·세탁기·냉장고 풀옵션 · 보증보험·전세대출 가능",
+    "priceNote": "전세 55,000만 + 관리비 25만 → 체감 월 231.2만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2015년식 대단지 주상복합 · 남동향 · 에어컨3대·식세기·세탁기·냉장고 풀옵션 · 보증보험·전세대출 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.53766,
+    "lng": 126.96866,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/4919779",
+    "verifiedInfo": "당근부동산 실사진 검증 · 17.7평 주상복합",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  },
+  {
+    "id": "hub_sam_5443217",
+    "title": "[삼각지 투룸] 원효로1가 원효밸류 남향 투룸 전세 (2.62억+4)",
+    "region": "용산구 원효로1가",
+    "gu": "yongsan",
+    "hubArea": "samgakji",
+    "address": "서울특별시 용산구 백범로79나길 7 (원효로1가)",
+    "station": "효창공원앞역 도보 8분 · 삼각지역 도보 10분대",
+    "deposit": 26200,
+    "rent": 0,
+    "mgmt": 4,
+    "total": 102,
+    "effectiveRent": 102.2,
+    "actualFixed": 4,
+    "dealCategory": "전세",
+    "pyeong": 9.0,
+    "size": "전용 29.94㎡ (9.0평)",
+    "room": "투룸 · 2/4층 · 주차가능",
+    "roomType": "투룸",
+    "buildYear": "2014",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 102.2만 원 (월세 0만 + 관리비 4만 + 보증금 기회비용 98.2만 · 연 4.5% 환산). 2014년식 · 방 2개 모두 남향 채광 · 풀옵션 · 공시가 3.08억으로 전세대출·보증보험 안전 · 관리비 4만",
+    "priceNote": "전세 26,200만 + 관리비 4만 → 체감 월 102.2만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2014년식 · 방 2개 모두 남향 채광 · 풀옵션 · 공시가 3.08억으로 전세대출·보증보험 안전 · 관리비 4만",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.54082,
+    "lng": 126.96554,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5443217",
+    "verifiedInfo": "당근부동산 실사진 검증 · 전세대출·보증보험 안전",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  },
+  {
+    "id": "hub_seo_5237178",
+    "title": "[서울역 1.5룸] 후암동 2026.10 신축 첫입주 분리형 1.5룸 (전세 1.8억+7)",
+    "region": "용산구 후암동",
+    "gu": "yongsan",
+    "hubArea": "seoul",
+    "address": "서울특별시 용산구 후암로28라길 19-12 (후암동)",
+    "station": "서울역(10~12번출구·연세 세브란스빌딩) 도보 12~15분",
+    "deposit": 18000,
+    "rent": 0,
+    "mgmt": 7,
+    "total": 74,
+    "effectiveRent": 74.5,
+    "actualFixed": 7,
+    "dealCategory": "전세",
+    "pyeong": 6.5,
+    "size": "전용 21.55㎡ (6.5평)",
+    "room": "1.5룸·분리형 · 5/5층 · EL있음",
+    "roomType": "1.5룸·분리형",
+    "buildYear": "2026",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 74.5만 원 (월세 0만 + 관리비 7만 + 보증금 기회비용 67.5만 · 연 4.5% 환산). 2026.10 신축 첫입주 · 화이트톤 풀옵션 · HUG 보증보험·청년버팀목 가능 (테라스 호실 1.9억 별도 존재)",
+    "priceNote": "전세 18,000만 + 관리비 7만 → 체감 월 74.5만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2026.10 신축 첫입주 · 화이트톤 풀옵션 · HUG 보증보험·청년버팀목 가능 (테라스 호실 1.9억 별도 존재)",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.55008,
+    "lng": 126.98024,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5237178",
+    "verifiedInfo": "당근부동산 실사진 검증 · 2026년 10월 신축 첫입주",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  },
+  {
+    "id": "hub_seo_6b223b3e",
+    "title": "[서울역 원룸] 청파동1가 베란다 포함 깔끔 원룸 월세 (1,000/60+4)",
+    "region": "용산구 청파동1가",
+    "gu": "yongsan",
+    "hubArea": "seoul",
+    "address": "서울특별시 용산구 청파동1가 91-17",
+    "station": "서울역 반경 651m (도보 10~14분) · 숙대입구역 656m",
+    "deposit": 1000,
+    "rent": 60,
+    "mgmt": 4,
+    "total": 68,
+    "effectiveRent": 67.8,
+    "actualFixed": 64,
+    "dealCategory": "월세",
+    "pyeong": 7.0,
+    "size": "전용 23.14㎡ (7.0평)",
+    "room": "오픈형 원룸 + 베란다 · 1/4층(지상)",
+    "roomType": "원룸",
+    "buildYear": "2008",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 67.8만 원 (월세 60만 + 관리비 4만 + 보증금 기회비용 3.8만 · 연 4.5% 환산). 2008년식 화이트톤 깔끔 · 베란다 별도 · 카드키 보안 · 관리비 4만(수도포함) · 풀옵션",
+    "priceNote": "보증금 1,000만 / 월세 60만 + 관리비 4만 → 체감 월 67.8만 (실지출 64만)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2008년식 화이트톤 깔끔 · 베란다 별도 · 카드키 보안 · 관리비 4만(수도포함) · 풀옵션",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5488,
+    "lng": 126.96668,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?m_lat=37.5535&m_lng=126.976&m_zoom=16&detail_type=room&detail_id=6b223b3e52569f2cb9f0d9a9",
+    "verifiedInfo": "다방 실사진 검증 · 가성비 화이트톤 원룸",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_seo_5043343",
+    "title": "[서울역 1.5룸] 청파동1가 남향 풀옵션 분리형 원룸 월세 (2,000/60+8)",
+    "region": "용산구 청파동1가",
+    "gu": "yongsan",
+    "hubArea": "seoul",
+    "address": "서울특별시 용산구 청파로47나길 93 (청파동1가)",
+    "station": "서울역(서부역) 도보 12분 · 연세 세브란스 도보 14~16분",
+    "deposit": 2000,
+    "rent": 60,
+    "mgmt": 8,
+    "total": 76,
+    "effectiveRent": 75.5,
+    "actualFixed": 68,
+    "dealCategory": "월세",
+    "pyeong": 7.0,
+    "size": "전용 23.20㎡ (7.0평)",
+    "room": "분리형 원룸 · 3/3층",
+    "roomType": "1.5룸·분리형",
+    "buildYear": "1995",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 75.5만 원 (월세 60만 + 관리비 8만 + 보증금 기회비용 7.5만 · 연 4.5% 환산). 남향 채광 양호 · 단정하고 깔끔한 실사진 · 관리비 8만(수도·인터넷 포함) · 책상·옷장 포함 풀옵션",
+    "priceNote": "보증금 2,000만 / 월세 60만 + 관리비 8만 → 체감 월 75.5만 (실지출 68만)",
+    "dealType": "중개",
+    "moveIn": "즉시·협의 입주",
+    "notes": "남향 채광 양호 · 단정하고 깔끔한 실사진 · 관리비 8만(수도·인터넷 포함) · 책상·옷장 포함 풀옵션",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.54727,
+    "lng": 126.96794,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5043343",
+    "verifiedInfo": "당근부동산 실사진 검증 · 남향 분리형",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  },
+  {
+    "id": "hub_seo_5488610",
+    "title": "[서울역 원룸] 회현동2가 인테리어 테라스 원룸 직거래 (1,000/80+5)",
+    "region": "중구 회현동2가",
+    "gu": "jung",
+    "hubArea": "seoul",
+    "address": "서울특별시 중구 소공로 36-11 (회현동2가)",
+    "station": "명동역 도보 7분 · 회현역 11분 · 연세 세브란스 도보 13~15분",
+    "deposit": 1000,
+    "rent": 80,
+    "mgmt": 5,
+    "total": 89,
+    "effectiveRent": 88.8,
+    "actualFixed": 85,
+    "dealCategory": "월세",
+    "pyeong": 6.6,
+    "size": "전용 22.10㎡ (6.6평) + 전용 테라스",
+    "room": "오픈형 원룸 · 4/4층",
+    "roomType": "원룸",
+    "buildYear": "",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 88.8만 원 (월세 80만 + 관리비 5만 + 보증금 기회비용 3.8만 · 연 4.5% 환산). 내부 우드 인테리어 시공 완료 · 전용 테라스 · 침대 포함 풀옵션 · 중개수수료 없는 직거래",
+    "priceNote": "보증금 1,000만 / 월세 80만 + 관리비 5만 → 체감 월 88.8만 (실지출 85만)",
+    "dealType": "직거래",
+    "moveIn": "즉시·협의 입주",
+    "notes": "내부 우드 인테리어 시공 완료 · 전용 테라스 · 침대 포함 풀옵션 · 중개수수료 없는 직거래",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.55889,
+    "lng": 126.98366,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5488610",
+    "verifiedInfo": "당근부동산 직거래 · 인테리어+테라스",
+    "trustLevel": "direct",
+    "trustBadge": "당근 직거래",
+    "outdoorType": "테라스"
+  },
+  {
+    "id": "hub_seo_20366351",
+    "title": "[서울역 투룸] 회현동2가 아이콘스타 2022 준신축 투룸 월세 (5,000/100+9)",
+    "region": "중구 회현동2가",
+    "gu": "jung",
+    "hubArea": "seoul",
+    "address": "서울특별시 중구 회현동2가 대로변",
+    "station": "회현역·서울역(연세 세브란스빌딩) 도보 10~12분",
+    "deposit": 5000,
+    "rent": 100,
+    "mgmt": 9,
+    "total": 128,
+    "effectiveRent": 127.8,
+    "actualFixed": 109,
+    "dealCategory": "월세",
+    "pyeong": 8.7,
+    "size": "전용 28.79㎡ (8.7평)",
+    "room": "투룸(1방1거실) · 1/4층 · EL있음",
+    "roomType": "투룸",
+    "buildYear": "2022",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 127.8만 원 (월세 100만 + 관리비 9만 + 보증금 기회비용 18.8만 · 연 4.5% 환산). 2022.06 준신축 · 위반건축물 아님 · 코너 대형창 밝은 채광 · 남서향 · 주차·반려동물·전입·대출 가능",
+    "priceNote": "보증금 5,000만 / 월세 100만 + 관리비 9만 → 체감 월 127.8만 (실지출 109만)",
+    "dealType": "중개",
+    "moveIn": "즉시·협의 입주",
+    "notes": "2022.06 준신축 · 위반건축물 아님 · 코너 대형창 밝은 채광 · 남서향 · 주차·반려동물·전입·대출 가능",
+    "violation": false,
+    "violationStatus": "legal",
+    "lat": 37.55833,
+    "lng": 126.98217,
+    "images": [],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20366351",
+    "verifiedInfo": "피터팬 실매물 · 2022년 준신축 · 위반X",
+    "trustLevel": "verified",
+    "trustBadge": "피터팬 실매물"
+  },
+  {
+    "id": "hub_seo_6b20aa57",
+    "title": "[서울역 오피스텔] 중림동 브라운스톤서울 올빌트인 반전세 (2.3억/30+11)",
+    "region": "중구 중림동",
+    "gu": "jung",
+    "hubArea": "seoul",
+    "address": "서울특별시 중구 중림동 355",
+    "station": "서울역 778m (연세 세브란스 도보 10~12분) · 충정로역 427m",
+    "deposit": 23000,
+    "rent": 30,
+    "mgmt": 11,
+    "total": 127,
+    "effectiveRent": 127.2,
+    "actualFixed": 41,
+    "dealCategory": "반전세",
+    "pyeong": 9.4,
+    "size": "전용 30.98㎡ (9.4평)",
+    "room": "원룸형 오피스텔 · 저층/39층 · EL있음",
+    "roomType": "원룸",
+    "buildYear": "2006",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 127.2만 원 (월세 30만 + 관리비 11만 + 보증금 기회비용 86.2만 · 연 4.5% 환산). 335세대 주상복합 오피스텔 · 경비원·카드키 보안 우수 · 천장형에어컨·붙박이장 올빌트인 · 전입·보증보험 가능",
+    "priceNote": "보증금 23,000만 / 월세 30만 + 관리비 11만 → 체감 월 127.2만 (실지출 41만)",
+    "dealType": "중개",
+    "moveIn": "즉시·협의 입주",
+    "notes": "335세대 주상복합 오피스텔 · 경비원·카드키 보안 우수 · 천장형에어컨·붙박이장 올빌트인 · 전입·보증보험 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.55676,
+    "lng": 126.9663,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?m_lat=37.558&m_lng=126.976&m_zoom=16&detail_type=room&detail_id=6b20aa573cee707d12155577",
+    "verifiedInfo": "다방 실사진 검증 · 대단지 주상복합 오피스텔",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_chu_6b2343af",
+    "title": "[충무로 원룸] 장충동2가 2022.12 준신축 채광 좋은 7평 원룸 (2,000/50+3)",
+    "region": "중구 장충동2가",
+    "gu": "jung",
+    "hubArea": "chungmuro",
+    "address": "서울특별시 중구 장충동2가 193-265",
+    "station": "충무로역 766m (도보 10분) · 동대입구역 288m (도보 4분)",
+    "deposit": 2000,
+    "rent": 50,
+    "mgmt": 3,
+    "total": 60,
+    "effectiveRent": 60.5,
+    "actualFixed": 53,
+    "dealCategory": "월세",
+    "pyeong": 7.0,
+    "size": "전용 23.0㎡ (7.0평)",
+    "room": "오픈형 원룸 · 5/5층",
+    "roomType": "원룸",
+    "buildYear": "2022",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 60.5만 원 (월세 50만 + 관리비 3만 + 보증금 기회비용 7.5만 · 연 4.5% 환산). 2022.12 준신축 · 1,000/60 조정 가능 · 큰 창 채광 우수 · 화이트톤 깔끔 · 풀옵션 · 1층 주인세대 거주",
+    "priceNote": "보증금 2,000만 / 월세 50만 + 관리비 3만 → 체감 월 60.5만 (실지출 53만)",
+    "dealType": "중개",
+    "moveIn": "즉시 입주",
+    "notes": "2022.12 준신축 · 1,000/60 조정 가능 · 큰 창 채광 우수 · 화이트톤 깔끔 · 풀옵션 · 1층 주인세대 거주",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5598,
+    "lng": 127.0025,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?m_lat=37.5612&m_lng=126.9942&m_zoom=16&detail_type=room&detail_id=6b2343af44466b5de2f5b3ec",
+    "verifiedInfo": "다방 실사진 검증 · 2022년 준신축 가성비",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_chu_20350453",
+    "title": "[충무로 원룸] 묵정동 충무로역 초가성비 풀옵션 원룸 직거래 (500/42+3)",
+    "region": "중구 묵정동",
+    "gu": "jung",
+    "hubArea": "chungmuro",
+    "address": "서울특별시 중구 묵정동 (충무로역·동국대 후문)",
+    "station": "3·4호선 충무로역 도보 6~8분",
+    "deposit": 500,
+    "rent": 42,
+    "mgmt": 3,
+    "total": 47,
+    "effectiveRent": 46.9,
+    "actualFixed": 45,
+    "dealCategory": "월세",
+    "pyeong": 5.0,
+    "size": "전용 16.53㎡ (5.0평)",
+    "room": "오픈형 원룸 · 3/3층",
+    "roomType": "원룸",
+    "buildYear": "",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 46.9만 원 (월세 42만 + 관리비 3만 + 보증금 기회비용 1.9만 · 연 4.5% 환산). 보증금 500 / 월 45만 초가성비 직거래 · 화이트 싱크대·욕실 깔끔 · 침대 포함 풀옵션",
+    "priceNote": "보증금 500만 / 월세 42만 + 관리비 3만 → 체감 월 46.9만 (실지출 45만)",
+    "dealType": "직거래",
+    "moveIn": "즉시·협의 입주",
+    "notes": "보증금 500 / 월 45만 초가성비 직거래 · 화이트 싱크대·욕실 깔끔 · 침대 포함 풀옵션",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5612,
+    "lng": 127.00019,
+    "images": [],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20350453",
+    "verifiedInfo": "피터팬 직거래 · 실사진 검증",
+    "trustLevel": "direct",
+    "trustBadge": "피터팬 직거래"
+  },
+  {
+    "id": "hub_chu_20364239",
+    "title": "[충무로 1.5룸] 남산동2가 2021.12 준신축 분리형 원룸 직거래 (1,000/60+7)",
+    "region": "중구 남산동2가",
+    "gu": "jung",
+    "hubArea": "chungmuro",
+    "address": "서울특별시 중구 남산동2가 (남산 숲세권)",
+    "station": "명동역 도보 5분 · 3·4호선 충무로역 도보 8~10분",
+    "deposit": 1000,
+    "rent": 60,
+    "mgmt": 7,
+    "total": 71,
+    "effectiveRent": 70.8,
+    "actualFixed": 67,
+    "dealCategory": "월세",
+    "pyeong": 7.0,
+    "size": "전용 23.10㎡ (7.0평)",
+    "room": "분리형 원룸 · 2/3층",
+    "roomType": "1.5룸·분리형",
+    "buildYear": "2021",
+    "hasElevator": false,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 70.8만 원 (월세 60만 + 관리비 7만 + 보증금 기회비용 3.8만 · 연 4.5% 환산). 2021.12 준신축 · 소유자 직거래 · 남향 · 무융자 · 모던 화이트 주방분리형 · 관리비 7만(수도·인터넷·TV 포함)",
+    "priceNote": "보증금 1,000만 / 월세 60만 + 관리비 7만 → 체감 월 70.8만 (실지출 67만)",
+    "dealType": "집주인 직거래",
+    "moveIn": "2027.02 하순 협의",
+    "notes": "2021.12 준신축 · 소유자 직거래 · 남향 · 무융자 · 모던 화이트 주방분리형 · 관리비 7만(수도·인터넷·TV 포함)",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.55841,
+    "lng": 126.98532,
+    "images": [],
+    "source": "peterpanz",
+    "url": "https://www.peterpanz.com/house/20364239",
+    "verifiedInfo": "피터팬 집주인 직거래 · 2021년 준신축 · 무융자",
+    "trustLevel": "direct",
+    "trustBadge": "피터팬 직거래"
+  },
+  {
+    "id": "hub_chu_6b2a245f",
+    "title": "[충무로 아파트] 인현동2가 세운푸르지오헤리시티 2023 신축 고층 (2.5억/40+13)",
+    "region": "중구 인현동2가",
+    "gu": "jung",
+    "hubArea": "chungmuro",
+    "address": "서울특별시 중구 인현동2가 (세운푸르지오헤리시티)",
+    "station": "3·4호선 충무로역·을지로3·4가역 도보 5~8분",
+    "deposit": 25000,
+    "rent": 40,
+    "mgmt": 13,
+    "total": 147,
+    "effectiveRent": 146.8,
+    "actualFixed": 53,
+    "dealCategory": "반전세",
+    "pyeong": 7.4,
+    "size": "전용 24.55㎡ (7.4평 · 실사용 9.1평)",
+    "room": "도시형 아파트 · 18/26층 · EL·자주식주차",
+    "roomType": "원룸",
+    "buildYear": "2023",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 146.8만 원 (월세 40만 + 관리비 13만 + 보증금 기회비용 93.8만 · 연 4.5% 환산). 2023.01 신축 · 호텔급 모던 인테리어 · 건조기·스타일러·비데 등 14종 풀옵션 · 헬스장·도서관 커뮤니티 · 전입 가능",
+    "priceNote": "보증금 25,000만 / 월세 40만 + 관리비 13만 → 체감 월 146.8만 (실지출 53만)",
+    "dealType": "중개",
+    "moveIn": "즉시·협의 입주",
+    "notes": "2023.01 신축 · 호텔급 모던 인테리어 · 건조기·스타일러·비데 등 14종 풀옵션 · 헬스장·도서관 커뮤니티 · 전입 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5646,
+    "lng": 126.9963,
+    "images": [],
+    "source": "dabang",
+    "url": "https://www.dabangapp.com/map/onetwo?m_lat=37.5612&m_lng=126.9942&m_zoom=16&detail_type=room&detail_id=6b2a245f0db98b04f8d92729",
+    "verifiedInfo": "다방 실사진 검증 · 2023년 신축 대단지 아파트",
+    "trustLevel": "verified",
+    "trustBadge": "다방 실매물"
+  },
+  {
+    "id": "hub_chu_5533456",
+    "title": "[충무로 오피스텔] 묵정동 충무로스위트M 고층 반전세 (2.3억/5+13)",
+    "region": "중구 묵정동",
+    "gu": "jung",
+    "hubArea": "chungmuro",
+    "address": "서울특별시 중구 퇴계로 248 (묵정동)",
+    "station": "3·4호선 충무로역 도보 5~8분",
+    "deposit": 23000,
+    "rent": 5,
+    "mgmt": 13,
+    "total": 104,
+    "effectiveRent": 104.2,
+    "actualFixed": 18,
+    "dealCategory": "반전세",
+    "pyeong": 5.6,
+    "size": "전용 18.57㎡ (5.6평)",
+    "room": "오피스텔 원룸 · 9/14층 · EL있음",
+    "roomType": "원룸",
+    "buildYear": "2021",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 104.2만 원 (월세 5만 + 관리비 13만 + 보증금 기회비용 86.2만 · 연 4.5% 환산). 신축급 오피스텔 · 탁 트인 시티뷰 · 스타일러 포함 풀옵션 · 전세대출 및 HUG 보증보험 필수 가입 · 주차 가능",
+    "priceNote": "보증금 23,000만 / 월세 5만 + 관리비 13만 → 체감 월 104.2만 (실지출 18만)",
+    "dealType": "중개 (주택임대사업자)",
+    "moveIn": "즉시·협의 입주",
+    "notes": "신축급 오피스텔 · 탁 트인 시티뷰 · 스타일러 포함 풀옵션 · 전세대출 및 HUG 보증보험 필수 가입 · 주차 가능",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5616,
+    "lng": 126.9987,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5533456",
+    "verifiedInfo": "당근부동산 실사진 검증 · HUG 보증보험 필수",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  },
+  {
+    "id": "hub_chu_5389004",
+    "title": "[충무로 오피스텔] 오장동 남산센트럴시티투웨니퍼스트 무융자 전세 (2.2억+13)",
+    "region": "중구 오장동",
+    "gu": "jung",
+    "hubArea": "chungmuro",
+    "address": "서울특별시 중구 마른내로 115-1 (오장동)",
+    "station": "동대문역사문화공원역 도보 7분 · 충무로역 도보 10분",
+    "deposit": 22000,
+    "rent": 0,
+    "mgmt": 13,
+    "total": 96,
+    "effectiveRent": 95.5,
+    "actualFixed": 13,
+    "dealCategory": "전세",
+    "pyeong": 5.5,
+    "size": "전용 18.39㎡ (5.5평)",
+    "room": "오피스텔 원룸 · 고층/18층 · EL있음",
+    "roomType": "원룸",
+    "buildYear": "2022",
+    "hasElevator": true,
+    "isClean": true,
+    "roofVerified": false,
+    "roofText": "체감 월 95.5만 원 (월세 0만 + 관리비 13만 + 보증금 기회비용 82.5만 · 연 4.5% 환산). 2022.02 준신축 · 무융자 · HUG 보증보험·버팀목대출 가능 · 스타일러 포함 풀옵션 · 기계식 주차",
+    "priceNote": "전세 22,000만 + 관리비 13만 → 체감 월 95.5만 (연 4.5% 환산)",
+    "dealType": "중개",
+    "moveIn": "즉시·협의 입주",
+    "notes": "2022.02 준신축 · 무융자 · HUG 보증보험·버팀목대출 가능 · 스타일러 포함 풀옵션 · 기계식 주차",
+    "violation": false,
+    "violationStatus": "unknown",
+    "lat": 37.5651,
+    "lng": 127.0038,
+    "images": [],
+    "source": "daangn",
+    "url": "https://realty.daangn.com/articles/5389004",
+    "verifiedInfo": "당근부동산 실사진 검증 · 2022년 준신축 무융자",
+    "trustLevel": "verified",
+    "trustBadge": "당근 실매물"
+  }
+];
+
+    [...LISTINGS, ...TERRACE_LISTINGS, ...WIDE50_LISTINGS, ...ISU100_LISTINGS, ...HUB4_LISTINGS].forEach(item => {
       item.distKm = calcDistKm(ANCHOR.lat, ANCHOR.lng, item.lat, item.lng);
       if (!item.pyeong && item.size) {
         const m = item.size.match(/([0-9]+(?:\.[0-9]+)?)\s*평/);
@@ -10382,6 +11529,29 @@
     L.marker([37.4867, 126.9822], { icon: isuStationIcon, zIndexOffset: 1900 })
       .addTo(map)
       .bindTooltip("4·7호선 이수역(총신대입구역) 기준점", { direction: "top" });
+    const hubStationLayer = L.layerGroup();
+    const HUB_STATIONS = [
+      { lat: 37.5547, lng: 126.9735, label: "🚉 서울역·세브란스" },
+      { lat: 37.5347, lng: 126.9731, label: "🔺 삼각지역 (4·6호선)" },
+      { lat: 37.5612, lng: 126.9942, label: "🎬 충무로역 (3·4호선)" }
+    ];
+    HUB_STATIONS.forEach(st => {
+      const stIcon = L.divIcon({
+        className: "",
+        html: `<div class="hub-station-marker">${st.label}</div>`,
+        iconSize: [140, 28],
+        iconAnchor: [70, 14]
+      });
+      L.marker([st.lat, st.lng], { icon: stIcon, zIndexOffset: 1900 })
+        .bindTooltip(st.label, { direction: "top" })
+        .addTo(hubStationLayer);
+    });
+    const HUB_AREA_LABEL = {
+      isu: "🚇 이수역",
+      samgakji: "🔺 삼각지역",
+      seoul: "🚉 서울역·세브란스",
+      chungmuro: "🎬 충무로역"
+    };
 
     
     const CORE_PICKS = {
@@ -10403,18 +11573,32 @@
     let currentTerraceFilter = "all";
     let currentWideFilter = "all";
     let currentIsuFilter = "all";
+    let currentHubFilter = "all";
     let currentSort = "total";
     let selectedId = null;
     let currentImgIdx = 0;
     const markerMap = new Map();
 
     function findListingById(id) {
-      return LISTINGS.find(x => x.id === id) || TERRACE_LISTINGS.find(x => x.id === id) || WIDE50_LISTINGS.find(x => x.id === id) || ISU100_LISTINGS.find(x => x.id === id);
+      return LISTINGS.find(x => x.id === id) || TERRACE_LISTINGS.find(x => x.id === id) || WIDE50_LISTINGS.find(x => x.id === id) || ISU100_LISTINGS.find(x => x.id === id) || HUB4_LISTINGS.find(x => x.id === id);
     }
 
     function getFilteredSorted() {
       let arr;
-      if (currentTab === "isu100") {
+      if (currentTab === "hub4") {
+        arr = HUB4_LISTINGS.filter(item => {
+          if (currentHubFilter === "tworoom") return item.roomType === "투룸";
+          if (currentHubFilter === "oneroom") return item.roomType !== "투룸";
+          if (currentHubFilter === "isu") return item.hubArea === "isu";
+          if (currentHubFilter === "samgakji") return item.hubArea === "samgakji";
+          if (currentHubFilter === "seoul") return item.hubArea === "seoul";
+          if (currentHubFilter === "chungmuro") return item.hubArea === "chungmuro";
+          if (currentHubFilter === "newbuild") return parseInt((item.buildYear || "0").slice(0, 4), 10) >= 2020;
+          if (currentHubFilter === "monthly") return item.rent > 0;
+          if (currentHubFilter === "jeonse") return item.rent === 0;
+          return true;
+        });
+      } else if (currentTab === "isu100") {
         arr = ISU100_LISTINGS.filter(item => {
           if (currentIsuFilter === "tworoom") return item.roomType === "투룸";
           if (currentIsuFilter === "sep") return item.roomType === "1.5룸·분리형";
@@ -10504,7 +11688,7 @@
         const isSel = item.id === selectedId;
         const icon = L.divIcon({
           className: "",
-          html: `<div class="price-marker m-${item.trustLevel} ${isSel ? "selected" : ""}">${currentTab === "isu100" ? "체감 " : ""}${item.total}만</div>`,
+          html: `<div class="price-marker m-${item.trustLevel} ${isSel ? "selected" : ""}">${(currentTab === "isu100" || currentTab === "hub4") ? "체감 " : ""}${item.total}만</div>`,
           iconSize: [54, 28],
           iconAnchor: [27, 14]
         });
@@ -10531,7 +11715,7 @@
           <div class="card-body">
             <div class="card-top">
               <div class="card-price">${formatMoney(item.deposit)}/${item.rent}${item.mgmt ? `+${item.mgmt}` : ""}</div>
-              <div class="card-total bg-${item.trustLevel}">${currentTab === "isu100" ? `체감 ${item.effectiveRent || item.total}만` : `월 ${item.total}만`}</div>
+              <div class="card-total bg-${item.trustLevel}">${(currentTab === "isu100" || currentTab === "hub4") ? `체감 ${item.effectiveRent || item.total}만` : `월 ${item.total}만`}</div>
             </div>
             <div class="card-sub"><b>${item.region}</b> · ${item.station}</div>
             <div class="card-sub">${item.size} · 기준점 ${item.distKm.toFixed(1)}km</div>
@@ -10543,6 +11727,9 @@
               ${currentTab === "isu100" && item.roomType ? `<span class="tag isu-room">${item.roomType}</span>` : ""}
               ${currentTab === "isu100" && item.isuDistKm ? `<span class="tag isu-dist">🚇 이수 ${Math.round(item.isuDistKm * 1000)}m</span>` : ""}
               ${currentTab === "isu100" && item.hasElevator ? `<span class="tag isu-elev">🛗 EL</span>` : ""}
+              ${currentTab === "hub4" && item.hubArea ? `<span class="tag hub-area">${HUB_AREA_LABEL[item.hubArea] || item.hubArea}</span>` : ""}
+              ${currentTab === "hub4" && item.roomType ? `<span class="tag isu-room">${item.roomType}</span>` : ""}
+              ${currentTab === "hub4" && item.hasElevator ? `<span class="tag isu-elev">🛗 EL</span>` : ""}
               ${item.buildYear ? `<span class="tag yr">${item.buildYear.slice(0,4)}년</span>` : ""}
               ${item.outdoorType === "마당" ? `<span class="tag yard">🏡 1층 마당</span>` : (item.outdoorType === "테라스" ? `<span class="tag terrace">🌿 단독 테라스</span>` : (item.roofVerified ? `<span class="tag roof">옥상 활용</span>` : ""))}
               ${item.violationStatus === "legal" ? `<span class="tag legal">위반X</span>` : ""}
@@ -10581,14 +11768,15 @@
 
       document.getElementById("detailPrice").textContent =
         `보증금 ${formatMoney(item.deposit)} / 월세 ${item.rent}만${item.mgmt ? ` + 관리비 ${item.mgmt}만` : " (관리비 없음)"}`;
-      document.getElementById("detailTotal").textContent = item.id.startsWith("isu_") ? `체감 월 ${item.effectiveRent}만 원 (실지출 ${item.actualFixed}만 + 보증금 연 4.5% 환산)` : `월 합계 ${item.total}만 원`;
+      document.getElementById("detailTotal").textContent = (item.id.startsWith("isu_") || item.id.startsWith("hub_")) ? `체감 월 ${item.effectiveRent}만 원 (실지출 ${item.actualFixed}만 + 보증금 연 4.5% 환산)` : `월 합계 ${item.total}만 원`;
 
       const roofEl = document.getElementById("detailRoof");
       roofEl.className = `roof-box ${item.roofVerified ? "" : "unverified"}`;
       const isWide = item.id.startsWith("w50_");
       const isIsu = item.id.startsWith("isu_");
-      roofEl.className = `roof-box ${(isWide || isIsu || item.roofVerified) ? "" : "unverified"}`;
-      roofEl.innerHTML = `<b>${isIsu ? "🚇 이수역 퀄리티 & 체감 월세 분석" : (isWide ? "📐 컨디션 & 가성비 핵심 분석" : (item.outdoorType === "마당" ? "🏡 마당 · 단독 야외공간 정보" : (item.outdoorType === "테라스" ? "🌿 테라스 · 야외공간 정보" : (item.roofVerified ? "✅ 옥상 활용 정보" : "ℹ️ 옥상 활용 미기재"))))}</b><br/>${item.roofText}`;
+      const isHub = item.id.startsWith("hub_");
+      roofEl.className = `roof-box ${(isWide || isIsu || isHub || item.roofVerified) ? "" : "unverified"}`;
+      roofEl.innerHTML = `<b>${isHub ? "📍 4대 거점·투룸 특선 체감 월세 분석" : (isIsu ? "🚇 이수역 퀄리티 & 체감 월세 분석" : (isWide ? "📐 컨디션 & 가성비 핵심 분석" : (item.outdoorType === "마당" ? "🏡 마당 · 단독 야외공간 정보" : (item.outdoorType === "테라스" ? "🌿 테라스 · 야외공간 정보" : (item.roofVerified ? "✅ 옥상 활용 정보" : "ℹ️ 옥상 활용 미기재")))))}</b><br/>${item.roofText}`;
 
       document.getElementById("detailGrid").innerHTML = `
         <div class="info-label">위치</div><div class="info-val">${item.address}</div>
@@ -10683,8 +11871,8 @@
       const items = getFilteredSorted();
       if (!items.length) return;
       const bounds = L.latLngBounds(items.map(x => [x.lat, x.lng]));
-      bounds.extend([ANCHOR.lat, ANCHOR.lng]);
-      map.fitBounds(bounds.pad(0.12));
+      if (currentTab !== "hub4") bounds.extend([ANCHOR.lat, ANCHOR.lng]);
+      map.fitBounds(bounds.pad(0.14));
     }
 
     document.getElementById("mainTabs").addEventListener("click", e => {
@@ -10701,6 +11889,13 @@
       document.getElementById("wideFilters").style.display = currentTab === "wide50" ? "flex" : "none";
       document.getElementById("isuBanner").style.display = currentTab === "isu100" ? "block" : "none";
       document.getElementById("isuFilters").style.display = currentTab === "isu100" ? "flex" : "none";
+      document.getElementById("hubBanner").style.display = currentTab === "hub4" ? "block" : "none";
+      document.getElementById("hubFilters").style.display = currentTab === "hub4" ? "flex" : "none";
+      if (currentTab === "hub4") {
+        if (!map.hasLayer(hubStationLayer)) hubStationLayer.addTo(map);
+      } else {
+        if (map.hasLayer(hubStationLayer)) map.removeLayer(hubStationLayer);
+      }
       render();
       fitCurrentBounds();
     });
@@ -10739,6 +11934,16 @@
       btn.classList.add("active");
       currentIsuFilter = btn.dataset.ifilter;
       render();
+    });
+
+    document.getElementById("hubFilters").addEventListener("click", e => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll("#hubFilters .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      currentHubFilter = btn.dataset.hfilter;
+      render();
+      fitCurrentBounds();
     });
 
     document.getElementById("sortSelect").addEventListener("change", e => {
